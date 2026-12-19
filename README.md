@@ -1,85 +1,85 @@
-# MyAcque for Home Assistant
+# MyAcque per Home Assistant
 
 <img src="custom_components/myacque/brand/logo.png" alt="Acque" height="60">
 
-[🇮🇹 Italiano](README.it.md)
+[🇬🇧 English](README.en.md)
 
-Read-only [Home Assistant](https://www.home-assistant.io/) integration for the customer area of **Acque SpA** ([my.acque.net](https://my.acque.net)). It shows your water balance, invoices and meter readings, so you can build automations and notifications (new invoice, payment due, new reading) and feed the Water section of the Energy dashboard.
+Integrazione [Home Assistant](https://www.home-assistant.io/) in sola lettura per l'area clienti di **Acque SpA** ([my.acque.net](https://my.acque.net)). Mostra saldo, fatture e letture del contatore, così puoi creare automazioni e notifiche (nuova fattura, scadenza, nuova lettura) e alimentare la sezione Acqua della dashboard Energia.
 
-> **Unofficial.** This project is not affiliated with, endorsed or supported by Acque SpA. It only reads data you can already see after signing in on the website.
+> **Non ufficiale.** Il progetto non è affiliato, approvato né supportato da Acque SpA. Legge solo dati che vedresti comunque accedendo al sito.
 
-> The logo is a trademark of Acque SpA and is used here only to identify the service this integration talks to.
+> Il logo è un marchio di Acque SpA ed è usato qui solo per identificare il servizio con cui l'integrazione comunica.
 
-## How it works
+## Come funziona
 
-The portal's login is protected by an invisible Google reCAPTCHA, so a plain HTTP login from Home Assistant is rejected. This repository therefore has **two parts**:
+L'accesso al portale è protetto da un reCAPTCHA invisibile di Google, quindi un login HTTP semplice da Home Assistant viene rifiutato. Questo repository ha perciò **due parti**:
 
-1. **MyAcque Browser Bridge** — a Home Assistant app (add-on) that opens a real Chromium on the official login page, signs in with your credentials, reads the data and **signs out**.
-2. **MyAcque** — the integration, which asks the app for the data and creates the entities.
+1. **MyAcque Browser Bridge** — un'app (add-on) di Home Assistant che apre un vero Chromium sulla pagina di login ufficiale, accede con le tue credenziali, legge i dati e **si disconnette**.
+2. **MyAcque** — l'integrazione, che chiede i dati all'app e crea le entità.
 
-## Requirements
+## Requisiti
 
-- Home Assistant OS or Supervised (apps are needed), **amd64** only.
-- About half a gigabyte of free RAM while a refresh runs (a few seconds to a minute, every few hours).
+- Home Assistant OS o Supervised (servono le app), solo **amd64**.
+- Circa mezzo gigabyte di RAM libera durante un aggiornamento (da pochi secondi a un minuto, ogni qualche ora).
 
-## Installation
+## Installazione
 
-### 1. The app (MyAcque Browser Bridge)
+### 1. L'app (MyAcque Browser Bridge)
 
-1. **Settings → Apps → App store** → ⋮ → **Repositories**, add `https://github.com/stefanodr/myacque-home-assistant`.
-2. Install **MyAcque Browser Bridge**.
-3. In its **Configuration**, set `api_token` to a long random string, then **Start** it (enable *Start on boot*).
+1. **Impostazioni → App → Store delle app** → ⋮ → **Repository**, aggiungi `https://github.com/stefanodr/myacque-home-assistant`.
+2. Installa **MyAcque Browser Bridge**.
+3. Nella **Configurazione** imposta `api_token` con una stringa lunga e casuale, poi **Avvia** l'app (abilita *Avvio all'avvio*).
 
-### 2. The integration
+### 2. L'integrazione
 
-**With HACS (recommended):**
+**Con HACS (consigliato):**
 
-1. Open **HACS** and search for **MyAcque**.
-2. Click **Download**, then restart Home Assistant.
+1. Apri **HACS** e cerca **MyAcque**.
+2. Premi **Scarica** e riavvia Home Assistant.
 
-**Custom repository (alternative):** in **HACS** ⋮ → **Custom repositories**, add `https://github.com/stefanodr/myacque-home-assistant` with type **Integration**, download **MyAcque** and restart.
+**Repository personalizzato (alternativa):** in **HACS** ⋮ → **Repository personalizzati**, aggiungi `https://github.com/stefanodr/myacque-home-assistant` con tipo **Integrazione**, scarica **MyAcque** e riavvia.
 
-**Manual:** copy `custom_components/myacque` into your `custom_components` folder and restart.
+**Manuale:** copia `custom_components/myacque` nella cartella `custom_components` e riavvia.
 
-### 3. Add it
+### 3. Aggiungila
 
-**Settings → Devices & services → Add integration → MyAcque**, and enter:
+**Impostazioni → Dispositivi e servizi → Aggiungi integrazione → MyAcque**, e inserisci:
 
-- the e-mail and password you use on my.acque.net;
-- the bridge address (default `http://f82ae9ee-myacque-browser:8099`). The `f82ae9ee` part comes from the repository address, so it is the same for everyone who installs the app from this repository; if the connection fails, open the app's **Info** page, read its **host name** and use `http://<host name>:8099`;
-- the `api_token` you set in the app.
+- e-mail e password che usi su my.acque.net;
+- l'indirizzo del bridge (predefinito `http://f82ae9ee-myacque-browser:8099`). La parte `f82ae9ee` deriva dall'indirizzo del repository, quindi è uguale per tutti quelli che installano l'app da questo repository; se la connessione fallisce, apri la scheda **Info** dell'app, leggi il **nome host** e usa `http://<nome host>:8099`;
+- l'`api_token` impostato nell'app.
 
-The first check performs a real login and can take up to a minute or two. Setup then logs in once more to load the data.
+Il primo controllo esegue un accesso vero e può richiedere fino a uno o due minuti. Subito dopo la configurazione esegue un altro accesso per caricare i dati.
 
-**Changed or reinstalled the app?** Use ⋮ → **Reconfigure** on the integration to change the bridge address and token without removing it.
+**Hai cambiato o reinstallato l'app?** Usa ⋮ → **Riconfigura** sull'integrazione per cambiare indirizzo e token del bridge senza rimuoverla.
 
-**Options** (⚙ on the integration): update interval, 1–24 hours (default 6). Invoices and readings change rarely; every refresh is a real login on the portal, so do not poll often.
+**Opzioni** (⚙ sull'integrazione): intervallo di aggiornamento, da 1 a 24 ore (predefinito 6). Fatture e letture cambiano raramente; ogni aggiornamento è un vero accesso al portale, quindi non interrogare spesso.
 
-## What you get (per contract)
+## Cosa ottieni (per ogni contratto)
 
-| Entity | Description |
+| Entità | Descrizione |
 | --- | --- |
-| Outstanding balance | Amount currently due (EUR) |
-| Overdue balance | Part of the balance already past its due date (EUR) |
-| Last invoice | Amount of the latest invoice; attributes: number, type, status, issue and due date, residual |
-| Last invoice due date | Due date of the latest invoice |
-| Last invoice status | Status text shown by the portal (e.g. "Pagata") |
-| Meter reading | Latest reading in m³ (actual or estimated), `total_increasing`, usable in the Energy dashboard; attributes: date, type, meter serial |
-| Last actual reading | Latest reading taken by an operator or self-reading |
-| Last reading date | Date of the latest reading |
-| Contract status | Diagnostic: status, contract number, category, tariff |
-| Unpaid invoices | Problem binary sensor: on if anything is left to pay; lists the unpaid invoices |
+| Saldo da pagare | Importo attualmente dovuto (EUR) |
+| Saldo scaduto | Parte del saldo con scadenza già passata (EUR) |
+| Ultima fattura | Importo dell'ultima fattura; attributi: numero, tipo, stato, data di emissione e scadenza, residuo |
+| Scadenza ultima fattura | Data di scadenza dell'ultima fattura |
+| Stato ultima fattura | Testo di stato del portale (es. "Pagata") |
+| Lettura contatore | Ultima lettura in m³ (reale o stimata), `total_increasing`, utilizzabile nella dashboard Energia; attributi: data, tipo, matricola |
+| Ultima lettura reale | Ultima lettura effettuata da un operatore o autolettura |
+| Data ultima lettura | Data dell'ultima lettura |
+| Stato contratto | Diagnostica: stato, numero contratto, categoria, tariffa |
+| Fatture non pagate | Sensore binario "problema": acceso se resta qualcosa da pagare; elenca le fatture non pagate |
 
-## Invoice PDFs and the new-invoice event
+## PDF delle fatture ed evento "nuova fattura"
 
-With the app **0.3.0 or newer**, the PDF of each new invoice (the "sintetica" summary bill) is downloaded by the app, saved by the integration in your **media folder** (`myacque/<contract>/<invoice number>.pdf`) and shown on the *Last invoice* sensor:
+Con l'app **0.3.0 o successiva**, il PDF di ogni nuova fattura (la bolletta sintetica) viene scaricato dall'app, salvato dall'integrazione nella tua **cartella media** (`myacque/<contratto>/<numero fattura>.pdf`) e indicato nel sensore *Ultima fattura*:
 
-- `pdf_media_content_id` — open it from **Media → My media**, or use it in a media-source card/automation;
-- `pdf_file` — the path of the file on the Home Assistant host.
+- `pdf_media_content_id` — aprilo da **Media → I miei media**, oppure usalo in una card o automazione con media source;
+- `pdf_file` — il percorso del file sul computer di Home Assistant.
 
-Only the newest invoices without a saved PDF are downloaded (up to three per contract and refresh), and a failed download never affects the other data. The files are **not** put in `/config/www`, so they stay behind your Home Assistant login. They contain personal data: delete them from the media folder whenever you like.
+Vengono scaricate solo le fatture più recenti senza PDF salvato (fino a tre per contratto a ogni aggiornamento), e un download fallito non influisce sugli altri dati. I file **non** vanno in `/config/www`, quindi restano protetti dall'accesso a Home Assistant. Contengono dati personali: puoi cancellarli dalla cartella media quando vuoi.
 
-Whenever a new invoice appears, the event `myacque_new_invoice` is fired (not at startup, so old invoices are not announced). Example automation:
+Quando compare una nuova fattura viene generato l'evento `myacque_new_invoice` (non all'avvio, per non annunciare le fatture vecchie). Esempio di automazione:
 
 ```yaml
 triggers:
@@ -88,30 +88,30 @@ triggers:
 actions:
   - action: notify.notify
     data:
-      title: "New water bill"
-      message: "{{ trigger.event.data.amount }} EUR, due {{ trigger.event.data.due_date }}"
+      title: "Nuova bolletta acqua"
+      message: "{{ trigger.event.data.amount }} EUR, scadenza {{ trigger.event.data.due_date }}"
 ```
 
-Event data: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` and, when the PDF was saved, `pdf_file` and `pdf_media_content_id`.
+Dati dell'evento: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` e, se il PDF è stato salvato, `pdf_file` e `pdf_media_content_id`.
 
 ## CAPTCHA
 
-The portal's login uses an invisible reCAPTCHA v3, which scores how much a visitor looks like a person. The bridge does **not** try to solve or fake anything: it uses a real browser, on the official page, and the site's own script produces the token. It does not install stealth plugins or imitate human behaviour.
+L'accesso al portale usa un reCAPTCHA v3 invisibile, che valuta quanto un visitatore somigli a una persona. Il bridge **non** cerca di risolvere né di falsificare nulla: usa un browser vero, sulla pagina ufficiale, ed è lo script del sito a produrre il token. Non usa plugin "stealth" né imita comportamenti umani.
 
-That means success is not guaranteed. If the portal or Google rejects the login, the integration says so (*"The portal asked for a CAPTCHA…"* or *"The portal login did not complete…"*) and nothing more can be done from here. Please open an issue with the relevant lines of the app log (without credentials).
+Il successo quindi non è garantito. Se il portale o Google rifiutano l'accesso, l'integrazione lo dice (*"Il portale ha richiesto un CAPTCHA…"* oppure *"L'accesso al portale non si è completato…"*) e da qui non si può fare altro. Apri una issue con le righe rilevanti del log dell'app (senza credenziali).
 
-A rejected password stops updates immediately and starts the re-authentication flow. Repeated logins that fail without a clear reason (three in a row) do the same, so a wrong password cannot keep hitting the portal.
+Una password rifiutata ferma subito gli aggiornamenti e avvia la riautenticazione. Lo stesso fanno tre accessi di fila falliti senza un motivo chiaro, così una password sbagliata non continua a colpire il portale.
 
-## Privacy and security
+## Privacy e sicurezza
 
-- Your portal password is stored in the Home Assistant config entry, like for any integration that signs in to a cloud service, and is sent to the app over the internal Home Assistant network (plain HTTP, never leaves the host). The app's port is **not** exposed on your LAN by default.
-- The app returns only the fields the integration needs: no name, address or tax code.
-- Diagnostics downloads redact e-mail, password, bridge address/token and contract identifiers.
-- The integration never calls payment, self-reading or contract-change endpoints.
+- La password del portale è salvata nella config entry di Home Assistant, come per ogni integrazione che accede a un servizio cloud, e viene inviata all'app sulla rete interna di Home Assistant (HTTP semplice, non esce dal sistema). La porta dell'app **non** è esposta sulla rete locale per impostazione predefinita.
+- L'app restituisce solo i campi che servono all'integrazione: niente nome, indirizzo o codice fiscale.
+- Il download della diagnostica oscura e-mail, password, indirizzo/token del bridge e identificativi dei contratti.
+- L'integrazione non chiama mai endpoint di pagamento, autolettura o modifica contrattuale.
 
-## Troubleshooting
+## Risoluzione problemi
 
-Check the **app log** first (Settings → Apps → MyAcque Browser Bridge → Log). For the integration enable debug logging and open an issue with the relevant lines (remove personal data):
+Controlla prima il **log dell'app** (Impostazioni → App → MyAcque Browser Bridge → Log). Per l'integrazione attiva il log di debug e apri una issue con le righe rilevanti (togli i dati personali):
 
 ```yaml
 logger:
@@ -119,15 +119,15 @@ logger:
     custom_components.myacque: debug
 ```
 
-## Development
+## Sviluppo
 
 ```bash
 pip install -r requirements_test.txt
 pytest
 ```
 
-The tests use a fake bridge and a fake browser with synthetic data; no real account is needed.
+I test usano un bridge finto e un browser finto con dati sintetici; non serve un account reale.
 
-## License
+## Licenza
 
 MIT
