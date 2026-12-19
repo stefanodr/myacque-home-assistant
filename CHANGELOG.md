@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-19
+
+### Added
+- "Reconfigure" option: change the bridge address and API token without removing the integration (for example after reinstalling the MyAcque Browser Bridge app from the app store, which changes its address). Only the bridge is checked; no portal login is made.
+
 ## 0.1.0 — 2026-12-19
 
 ### Added
@@ -36,6 +41,11 @@
 ---
 
 # Registro delle modifiche
+
+## 0.1.1 — 19/12/2026
+
+### Aggiunto
+- Voce "Riconfigura": permette di cambiare indirizzo e token API del bridge senza rimuovere l'integrazione (per esempio dopo aver reinstallato l'app MyAcque Browser Bridge dallo store, che ne cambia l'indirizzo). Viene controllato solo il bridge, senza accedere al portale.
 
 ## 0.1.0 — 19/12/2026
 

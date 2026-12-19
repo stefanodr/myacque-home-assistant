@@ -18,6 +18,14 @@
           "password": "Password",
           "bridge_token": "Token API del bridge"
         }
+      },
+      "reconfigure": {
+        "title": "Cambia il bridge",
+        "description": "Usalo dopo aver reinstallato o spostato l'app MyAcque Browser Bridge. L'indirizzo si ricava dalla scheda Info dell'app (nome host), nella forma http://<nome host>:8099.",
+        "data": {
+          "bridge_url": "Indirizzo del bridge",
+          "bridge_token": "Token API del bridge"
+        }
       }
     },
     "error": {
@@ -30,7 +38,8 @@
     },
     "abort": {
       "already_configured": "Questo account è già configurato.",
-      "reauth_successful": "Credenziali aggiornate."
+      "reauth_successful": "Credenziali aggiornate.",
+      "reconfigure_successful": "Le impostazioni del bridge sono state aggiornate."
     }
   },
   "options": {

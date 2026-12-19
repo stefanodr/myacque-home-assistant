@@ -182,6 +182,42 @@ async def test_reauth_updates_credentials(hass: HomeAssistant, mock_validate, mo
     assert entry.data[CONF_BRIDGE_TOKEN] == "newtok"
 
 
+async def test_reconfigure_updates_bridge(hass: HomeAssistant, mock_fetch) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "reconfigure"
+    with patch(f"{CF}.async_health"):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF_BRIDGE_URL: "http://f82ae9ee-myacque-browser:8099/",
+                CONF_BRIDGE_TOKEN: "newtok",
+            },
+        )
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_BRIDGE_URL] == "http://f82ae9ee-myacque-browser:8099"
+    assert entry.data[CONF_BRIDGE_TOKEN] == "newtok"
+    assert entry.data[CONF_PASSWORD] == "pw"
+
+
+@pytest.mark.parametrize(
+    ("exc", "key"),
+    [(AcqueBridgeTokenError("x"), "invalid_token"), (AcqueConnectionError("x"), "cannot_connect")],
+)
+async def test_reconfigure_errors_keep_old_settings(hass: HomeAssistant, exc, key) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    with patch(f"{CF}.async_health", side_effect=exc):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_BRIDGE_URL: "http://other:8099", CONF_BRIDGE_TOKEN: "bad"},
+        )
+    assert result["type"] is FlowResultType.FORM and result["errors"] == {"base": key}
+    assert entry.data[CONF_BRIDGE_URL] == "http://local-myacque-browser:8099"
+
+
 async def test_options_flow(hass: HomeAssistant, mock_fetch) -> None:
     entry = _entry()
     entry.add_to_hass(hass)

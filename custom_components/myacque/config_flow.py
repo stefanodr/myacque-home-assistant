@@ -169,6 +169,56 @@ class AcqueConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the bridge address and token without removing the integration."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            bridge_url = user_input[CONF_BRIDGE_URL].strip().rstrip("/")
+            token = user_input[CONF_BRIDGE_TOKEN]
+            # Only the bridge is checked (reachable, token accepted): no portal login.
+            client = BridgeClient(
+                async_get_clientsession(self.hass),
+                bridge_url,
+                token,
+                entry.data[CONF_EMAIL],
+                entry.data[CONF_PASSWORD],
+            )
+            try:
+                await client.async_health()
+            except AcqueBridgeTokenError:
+                errors["base"] = "invalid_token"
+            except AcqueConnectionError as err:
+                _LOGGER.warning("Cannot reach the MyAcque Browser Bridge: %s", err)
+                errors["base"] = "cannot_connect"
+            except AcqueError as err:
+                _LOGGER.error("Unexpected answer from the bridge: %s", err)
+                errors["base"] = "unknown"
+            else:
+                return self.async_update_reload_and_abort(
+                    entry,
+                    data_updates={CONF_BRIDGE_URL: bridge_url, CONF_BRIDGE_TOKEN: token},
+                )
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_BRIDGE_URL,
+                        default=(user_input or entry.data).get(CONF_BRIDGE_URL),
+                    ): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
+                    vol.Required(
+                        CONF_BRIDGE_TOKEN,
+                        default=(user_input or entry.data).get(CONF_BRIDGE_TOKEN),
+                    ): _password(),
+                }
+            ),
+            errors=errors,
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: AcqueConfigEntry) -> AcqueOptionsFlow:
