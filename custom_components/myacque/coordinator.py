@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from datetime import timedelta
 from pathlib import Path
 
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -35,6 +37,19 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 type AcqueConfigEntry = ConfigEntry[AcqueCoordinator]
+
+
+def media_root(hass: HomeAssistant) -> Path:
+    """Folder where the invoice PDFs are saved (the Home Assistant media folder)."""
+    return Path(hass.config.media_dirs.get("local") or hass.config.path("media"))
+
+
+def invoice_path(root: Path, contract_pk: str, number: str) -> Path | None:
+    """Path of an invoice PDF, or None if the names could point outside the folder."""
+    parts = (safe_name(contract_pk), safe_name(number))
+    if any(not part or set(part) <= {"."} for part in parts):
+        return None
+    return root / MEDIA_SUBDIR / parts[0] / f"{parts[1]}.pdf"
 
 
 def _scan_known(root: Path) -> set[str]:
@@ -92,11 +107,7 @@ class AcqueCoordinator(DataUpdateCoordinator[AcqueData]):
         self._login_failures = 0
         # (contract, invoice number) -> PDF path relative to the media folder.
         self.document_files: dict[tuple[str, str], str] = {}
-        self._media_root = self._find_media_root()
-
-    def _find_media_root(self) -> Path:
-        dirs = self.hass.config.media_dirs
-        return Path(dirs.get("local") or self.hass.config.path("media"))
+        self._media_root = media_root(hass)
 
     def document_attributes(self, contract_pk: str, invoice_number: str) -> dict[str, str]:
         """Attributes that point to the saved PDF of an invoice (empty if none)."""
@@ -104,8 +115,12 @@ class AcqueCoordinator(DataUpdateCoordinator[AcqueData]):
         if rel is None:
             return {}
         attrs = {"pdf_file": str(self._media_root / rel)}
-        if "local" in self.hass.config.media_dirs:
-            attrs["pdf_media_content_id"] = f"media-source://media_source/local/{rel}"
+        # A signed link: opens in the browser without a token, but only for a while
+        # (renewed at every update), and only for people who can see the entity.
+        path = f"/api/{DOMAIN}/invoice/{safe_name(contract_pk)}/{safe_name(invoice_number)}"
+        ttl = (self.update_interval or timedelta(hours=6)) * 2 + timedelta(hours=1)
+        with contextlib.suppress(KeyError):  # no http component (tests)
+            attrs["pdf_url"] = async_sign_path(self.hass, path, ttl)
         return attrs
 
     async def _async_update_data(self) -> AcqueData:

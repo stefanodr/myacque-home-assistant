@@ -72,12 +72,16 @@ Il primo controllo esegue un accesso vero e può richiedere fino a uno o due min
 
 ## PDF delle fatture ed evento "nuova fattura"
 
-Con l'app **0.3.0 o successiva**, il PDF di ogni nuova fattura (la bolletta sintetica) viene scaricato dall'app, salvato dall'integrazione nella tua **cartella media** (`myacque/<contratto>/<numero fattura>.pdf`) e indicato nel sensore *Ultima fattura*:
+Con l'app **0.3.0 o successiva**, il PDF di ogni nuova fattura (la bolletta sintetica) viene scaricato dall'app, salvato dall'integrazione nella tua **cartella media** (`myacque/<contratto>/<numero fattura>.pdf`) e collegato al sensore *Ultima fattura*:
 
-- `pdf_media_content_id` — aprilo da **Media → I miei media**, oppure usalo in una card o automazione con media source;
+- `pdf_url` — un link che apre il PDF nel browser (valido per un tempo limitato e rinnovato a ogni aggiornamento);
 - `pdf_file` — il percorso del file sul computer di Home Assistant.
 
-Vengono scaricate solo le fatture più recenti senza PDF salvato (fino a tre per contratto a ogni aggiornamento), e un download fallito non influisce sugli altri dati. I file **non** vanno in `/config/www`, quindi restano protetti dall'accesso a Home Assistant. Contengono dati personali: puoi cancellarli dalla cartella media quando vuoi.
+Esempio per una dashboard (card Markdown): `[Apri la fattura]({{ state_attr('sensor.casa_ultima_fattura', 'pdf_url') }})`. Usa il nome della tua entità.
+
+I file sono serviti dall'integrazione e richiedono l'accesso a Home Assistant o quel link firmato, quindi non sono mai pubblici. Il **browser dei media di Home Assistant non li mostra**: elenca solo audio, video e immagini. Guarda nella cartella stessa (File editor, Samba, SSH).
+
+Vengono scaricate solo le fatture più recenti senza PDF salvato (fino a tre per contratto a ogni aggiornamento), e un download fallito non influisce sugli altri dati. Non vanno in `/config/www`. Contengono dati personali: puoi cancellarli dalla cartella media quando vuoi.
 
 Quando compare una nuova fattura viene generato l'evento `myacque_new_invoice` (non all'avvio, per non annunciare le fatture vecchie). Esempio di automazione:
 
@@ -92,7 +96,7 @@ actions:
       message: "{{ trigger.event.data.amount }} EUR, scadenza {{ trigger.event.data.due_date }}"
 ```
 
-Dati dell'evento: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` e, se il PDF è stato salvato, `pdf_file` e `pdf_media_content_id`.
+Dati dell'evento: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` e, se il PDF è stato salvato, `pdf_file` e `pdf_url`.
 
 ## CAPTCHA
 

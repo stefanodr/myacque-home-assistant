@@ -293,10 +293,7 @@ async def test_pdf_is_saved_exposed_and_never_kept_in_memory(hass: HomeAssistant
     assert entry.runtime_data.data.documents == {}  # the bytes are not retained
 
     state = hass.states.get("sensor.casa_last_invoice")
-    assert (
-        state.attributes["pdf_media_content_id"]
-        == f"media-source://media_source/local/myacque/{PK}/A2.pdf"
-    )
+    assert state.attributes["pdf_url"].startswith(f"/api/myacque/invoice/{PK}/A2?authSig=")
     assert state.attributes["pdf_file"] == str(tmp_path / "myacque" / PK / "A2.pdf")
 
     # Next update: the saved PDF is reported to the bridge as already known.
@@ -346,7 +343,8 @@ async def test_event_only_for_invoices_new_since_the_last_update(
     data = events[0].data
     assert data["invoice_number"] == "NEW1" and data["amount"] == 40.0
     assert data["due_date"] == "2027-01-15"
-    assert data["pdf_media_content_id"].endswith(f"/myacque/{PK}/NEW1.pdf")
+    assert data["pdf_url"].startswith(f"/api/myacque/invoice/{PK}/NEW1?authSig=")
+    assert data["pdf_file"].endswith(f"/myacque/{PK}/NEW1.pdf")
 
     with patch(f"{INIT}.async_refresh", return_value=parse_refresh(payload)):
         await entry.runtime_data.async_refresh()
@@ -367,3 +365,41 @@ async def test_unwritable_media_folder_does_not_fail_the_update(
         await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.LOADED
     assert "pdf_file" not in hass.states.get("sensor.casa_last_invoice").attributes
+
+
+async def test_pdf_view_needs_login_or_a_signed_link(
+    hass: HomeAssistant, aiohttp_client, hass_access_token, socket_enabled, tmp_path
+) -> None:
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "http", {})
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch(f"{INIT}.async_refresh", return_value=_with_pdf("A2")):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    url = hass.states.get("sensor.casa_last_invoice").attributes["pdf_url"]
+    path = f"/api/myacque/invoice/{PK}/A2"
+
+    anonymous = await aiohttp_client(hass.http.app)
+    assert (await anonymous.get(path)).status == 401  # never public
+    resp = await anonymous.get(url)  # the signed link works without a token
+    assert resp.status == 200 and resp.content_type == "application/pdf"
+    assert await resp.read() == PDF
+
+    logged_in = await aiohttp_client(
+        hass.http.app, headers={"Authorization": f"Bearer {hass_access_token}"}
+    )
+    assert (await logged_in.get(path)).status == 200
+    assert (await logged_in.get(f"/api/myacque/invoice/{PK}/MISSING")).status == 404
+    assert (await logged_in.get(f"/api/myacque/invoice/{PK}/..")).status == 404
+
+
+def test_invoice_path_cannot_leave_the_media_folder(tmp_path) -> None:
+    from custom_components.myacque.coordinator import invoice_path
+
+    assert invoice_path(tmp_path, "1", "A") == tmp_path / "myacque" / "1" / "A.pdf"
+    for bad in (("..", "A"), ("1", ".."), (".", "A"), ("", "A"), ("1", "")):
+        assert invoice_path(tmp_path, *bad) is None
+    assert invoice_path(tmp_path, "../x", "A") == tmp_path / "myacque" / ".._x" / "A.pdf"

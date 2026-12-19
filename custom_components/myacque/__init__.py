@@ -4,13 +4,24 @@ from __future__ import annotations
 
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 
 from .api import BridgeClient
-from .const import CONF_BRIDGE_TOKEN, CONF_BRIDGE_URL
+from .const import CONF_BRIDGE_TOKEN, CONF_BRIDGE_URL, DOMAIN
 from .coordinator import AcqueConfigEntry, AcqueCoordinator
+from .views import InvoicePdfView
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the view that serves the saved invoice PDFs."""
+    hass.http.register_view(InvoicePdfView(hass))
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: AcqueConfigEntry) -> bool:

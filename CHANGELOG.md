@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-19
+
+### Fixed
+- The invoice PDF could not be opened: the Home Assistant media browser only lists audio, video and images, so the PDFs saved in the media folder were invisible and the `pdf_media_content_id` attribute led nowhere. It is replaced by **`pdf_url`**, a signed link served by the integration (login or signature required, never public). The event carries it too.
+- The integration now depends on the `http` component (always present in Home Assistant).
+
 ## 0.2.0 — 2026-12-19
 
 ### Added
@@ -56,6 +62,12 @@
 ---
 
 # Registro delle modifiche
+
+## 0.2.1 — 19/12/2026
+
+### Corretto
+- Il PDF della fattura non si poteva aprire: il browser dei media di Home Assistant elenca solo audio, video e immagini, quindi i PDF salvati nella cartella media erano invisibili e l'attributo `pdf_media_content_id` non portava da nessuna parte. È sostituito da **`pdf_url`**, un link firmato servito dall'integrazione (serve l'accesso o la firma, mai pubblico). Lo include anche l'evento.
+- L'integrazione ora dipende dal componente `http` (sempre presente in Home Assistant).
 
 ## 0.2.0 — 19/12/2026
 
