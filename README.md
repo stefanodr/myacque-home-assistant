@@ -70,6 +70,30 @@ The first check performs a real login and can take up to a minute or two. Setup 
 | Contract status | Diagnostic: status, contract number, category, tariff |
 | Unpaid invoices | Problem binary sensor: on if anything is left to pay; lists the unpaid invoices |
 
+## Invoice PDFs and the new-invoice event
+
+With the app **0.3.0 or newer**, the PDF of each new invoice (the "sintetica" summary bill) is downloaded by the app, saved by the integration in your **media folder** (`myacque/<contract>/<invoice number>.pdf`) and shown on the *Last invoice* sensor:
+
+- `pdf_media_content_id` — open it from **Media → My media**, or use it in a media-source card/automation;
+- `pdf_file` — the path of the file on the Home Assistant host.
+
+Only the newest invoices without a saved PDF are downloaded (up to three per contract and refresh), and a failed download never affects the other data. The files are **not** put in `/config/www`, so they stay behind your Home Assistant login. They contain personal data: delete them from the media folder whenever you like.
+
+Whenever a new invoice appears, the event `myacque_new_invoice` is fired (not at startup, so old invoices are not announced). Example automation:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: myacque_new_invoice
+actions:
+  - action: notify.notify
+    data:
+      title: "New water bill"
+      message: "{{ trigger.event.data.amount }} EUR, due {{ trigger.event.data.due_date }}"
+```
+
+Event data: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` and, when the PDF was saved, `pdf_file` and `pdf_media_content_id`.
+
 ## CAPTCHA
 
 The portal's login uses an invisible reCAPTCHA v3, which scores how much a visitor looks like a person. The bridge does **not** try to solve or fake anything: it uses a real browser, on the official page, and the site's own script produces the token. It does not install stealth plugins or imitate human behaviour.

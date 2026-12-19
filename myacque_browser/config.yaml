@@ -1,5 +1,5 @@
 name: MyAcque Browser Bridge
-version: "0.2.0"
+version: "0.3.0"
 slug: myacque_browser
 description: Browser Chromium per autenticazione Gigya ufficiale e recupero dati MyAcque
 url: https://github.com/stefanodr/myacque-home-assistant

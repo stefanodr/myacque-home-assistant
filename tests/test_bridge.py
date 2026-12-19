@@ -48,7 +48,7 @@ def patch_flow(server, monkeypatch, *, login=None, fetch=None, delay=0.0):
             raise login
         return state["browser"], object(), object()
 
-    async def fetch_data(context, page):
+    async def fetch_data(context, page, known=None):
         state["active"] += 1
         state["max_active"] = max(state["max_active"], state["active"])
         await asyncio.sleep(delay)
@@ -145,16 +145,20 @@ def test_find_tid(server) -> None:
 
 
 class FakeResponse:
-    def __init__(self, data, ok=True, status=200):
-        self._data, self.ok, self.status = data, ok, status
+    def __init__(self, data, ok=True, status=200, body=b""):
+        self._data, self.ok, self.status, self._body = data, ok, status, body
 
     async def json(self):
         return self._data
 
+    async def body(self):
+        return self._body
+
 
 class FakeRequest:
-    def __init__(self):
+    def __init__(self, pdf=b"%PDF-1.4 fake"):
         self.calls = []
+        self.pdf = pdf
 
     async def get(self, url, params=None, headers=None):
         params = params or {}
@@ -223,12 +227,14 @@ class FakeRequest:
                     },
                 }
             )
+        if "/download?code=" in url:
+            return FakeResponse(None, body=self.pdf)
         raise AssertionError(url)
 
 
 class FakeContext:
-    def __init__(self):
-        self.request = FakeRequest()
+    def __init__(self, pdf=b"%PDF-1.4 fake"):
+        self.request = FakeRequest(pdf)
 
 
 class FakePage:
@@ -332,3 +338,47 @@ async def test_shutdown_browser_closes_browser_then_stops_playwright(server) -> 
 
     await server.shutdown_browser(Br())
     assert order == ["browser", "pw"]
+
+
+def _downloads(context):
+    return [u for u, _ in context.request.calls if "/download?code=" in u]
+
+
+async def test_no_pdf_is_downloaded_unless_requested(server) -> None:
+    context = FakeContext()
+    data = await server.fetch_data(context, FakePage())
+    assert _downloads(context) == []
+    assert data["accounts"][0]["documents"] == []
+    assert "documents" not in data  # not duplicated at the top level
+
+
+async def test_pdf_of_new_invoices_is_downloaded_once(server) -> None:
+    import base64
+
+    context = FakeContext()
+    data = await server.fetch_data(context, FakePage(), known=[])
+    assert len(_downloads(context)) == 1
+    # The link is sent as the portal's own script does: appended, not re-encoded.
+    assert _downloads(context)[0].endswith("/download?code=%2Fdownload%3Fcode%3Dsecret")
+    docs = data["accounts"][0]["documents"]
+    assert docs[0]["invoice_number"] == "A2"
+    assert base64.b64decode(docs[0]["data"]) == b"%PDF-1.4 fake"
+    assert "secret" not in str(data)  # the link itself is never returned
+
+    context = FakeContext()
+    data = await server.fetch_data(context, FakePage(), known=["A2"])
+    assert _downloads(context) == [] and data["accounts"][0]["documents"] == []
+
+
+async def test_a_bad_pdf_never_breaks_the_refresh(server) -> None:
+    context = FakeContext(pdf=b"<html>login</html>")
+    data = await server.fetch_data(context, FakePage(), known=[])
+    assert data["accounts"][0]["documents"] == []
+    assert data["accounts"][0]["invoices"][0]["invoiceNumber"] == "A2"
+
+
+def test_safe_name_matches_the_integration(server) -> None:
+    from custom_components.myacque.api import safe_name
+
+    for value in ("A2", "6026/011 001", "x:y*z", "ä-1"):
+        assert server.safe_name(value) == safe_name(value)

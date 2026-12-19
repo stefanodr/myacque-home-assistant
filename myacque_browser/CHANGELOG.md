@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Scarica i PDF delle fatture nuove (come il pulsante "Scarica Bolletta Sintetica" del portale) e li restituisce all'integrazione. Funziona solo se l'integrazione li richiede (campo `pdf_known`); fino a tre fatture per contratto a ogni richiesta, mai oltre 8 MB, solo file che iniziano con `%PDF`.
+- Best effort: se il download fallisce, i dati normali vengono restituiti comunque. Il link di download, che contiene identificativi del contratto, non finisce mai nel log.
+
 ## 0.2.0
 
 Prima versione stabile. Riassume le beta 0.2.0-beta.1 … beta.7: login con browser vero (Chromium headless) sul portale, attesa e accettazione del banner cookie, rilevamento degli errori del form, logout dal portale a ogni richiesta, credenziali rimosse da errori e log, una richiesta alla volta, dati di utenze, letture e fatture senza dati personali, e corretto l'arresto prematuro di Playwright dopo il login.

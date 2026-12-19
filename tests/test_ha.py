@@ -247,3 +247,123 @@ async def test_diagnostics_redacts_personal_data(hass: HomeAssistant, mock_fetch
     ):
         assert secret not in dump
     assert "'pw'" not in dump
+
+
+# --- invoice PDFs ----------------------------------------------------------
+
+PDF = b"%PDF-1.4 test"
+
+
+def _with_pdf(number: str):
+    import base64
+    from copy import deepcopy
+
+    payload = deepcopy(REFRESH)
+    payload["accounts"][0]["documents"] = [
+        {"invoice_number": number, "data": base64.b64encode(PDF).decode()}
+    ]
+    return parse_refresh(payload)
+
+
+def test_parse_refresh_reads_documents_and_skips_garbage() -> None:
+    import base64
+    from copy import deepcopy
+
+    payload = deepcopy(REFRESH)
+    payload["accounts"][0]["documents"] = [
+        {"invoice_number": "A1", "data": base64.b64encode(PDF).decode()},
+        {"invoice_number": "A2", "data": base64.b64encode(b"<html>").decode()},  # not a PDF
+        {"invoice_number": "A3", "data": "!!not base64!!"},
+        {"data": "x"},
+    ]
+    docs = parse_refresh(payload).documents[PK]
+    assert [(d.invoice_number, d.data) for d in docs] == [("A1", PDF)]
+    assert parse_refresh(REFRESH).documents == {}  # older bridge: nothing
+
+
+async def test_pdf_is_saved_exposed_and_never_kept_in_memory(hass: HomeAssistant, tmp_path) -> None:
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch(f"{INIT}.async_refresh", return_value=_with_pdf("A2")) as refresh:
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert refresh.call_args.args == (set(),)  # nothing known yet: bridge may send PDFs
+    assert (tmp_path / "myacque" / PK / "A2.pdf").read_bytes() == PDF
+    assert entry.runtime_data.data.documents == {}  # the bytes are not retained
+
+    state = hass.states.get("sensor.casa_last_invoice")
+    assert (
+        state.attributes["pdf_media_content_id"]
+        == f"media-source://media_source/local/myacque/{PK}/A2.pdf"
+    )
+    assert state.attributes["pdf_file"] == str(tmp_path / "myacque" / PK / "A2.pdf")
+
+    # Next update: the saved PDF is reported to the bridge as already known.
+    with patch(f"{INIT}.async_refresh", return_value=_data()) as refresh:
+        await entry.runtime_data.async_refresh()
+    assert refresh.call_args.args == ({"A2"},)
+
+
+async def test_event_only_for_invoices_new_since_the_last_update(
+    hass: HomeAssistant, tmp_path
+) -> None:
+    from copy import deepcopy
+
+    from custom_components.myacque.const import EVENT_NEW_INVOICE
+
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    events = []
+    hass.bus.async_listen(EVENT_NEW_INVOICE, events.append)
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch(f"{INIT}.async_refresh", return_value=_data()):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert events == []  # old invoices are not announced at startup
+
+    payload = deepcopy(REFRESH)
+    payload["accounts"][0]["invoices"].insert(
+        0,
+        {
+            "total": 40.0,
+            "status": "Da pagare",
+            "docType": "Fattura",
+            "issueDate": "15/12/2026",
+            "expiryDate": "15/01/2027",
+            "invoiceNumber": "NEW1",
+            "residualToPay": 40.0,
+            "isPayable": True,
+        },
+    )
+    payload["accounts"][0]["documents"] = [
+        {"invoice_number": "NEW1", "data": __import__("base64").b64encode(PDF).decode()}
+    ]
+    with patch(f"{INIT}.async_refresh", return_value=parse_refresh(payload)):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    assert len(events) == 1
+    data = events[0].data
+    assert data["invoice_number"] == "NEW1" and data["amount"] == 40.0
+    assert data["due_date"] == "2027-01-15"
+    assert data["pdf_media_content_id"].endswith(f"/myacque/{PK}/NEW1.pdf")
+
+    with patch(f"{INIT}.async_refresh", return_value=parse_refresh(payload)):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    assert len(events) == 1  # not announced twice
+
+
+async def test_unwritable_media_folder_does_not_fail_the_update(
+    hass: HomeAssistant, tmp_path
+) -> None:
+    blocked = tmp_path / "file"
+    blocked.write_text("x")  # a file where a folder is needed
+    hass.config.media_dirs = {"local": str(blocked)}
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch(f"{INIT}.async_refresh", return_value=_with_pdf("A2")):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+    assert "pdf_file" not in hass.states.get("sensor.casa_last_invoice").attributes

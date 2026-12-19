@@ -177,4 +177,9 @@ class AcqueSensor(AcqueEntity, SensorEntity):
         """Return extra attributes."""
         data = self.contract_data
         fn = self.entity_description.attrs_fn
-        return fn(data) if data and fn else None
+        attrs = fn(data) if data and fn else None
+        if data and data.last_invoice and self.entity_description.key == "last_invoice":
+            pdf = self.coordinator.document_attributes(self._contract_pk, data.last_invoice.number)
+            if pdf:
+                attrs = {**(attrs or {}), **pdf}
+        return attrs

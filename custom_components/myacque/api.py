@@ -15,8 +15,11 @@ The integration is strictly read-only.
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 import logging
-from collections.abc import Mapping
+import re
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
@@ -147,11 +150,26 @@ class ContractData:
         return max(actual, key=lambda r: r.day) if actual else None
 
 
+@dataclass(slots=True, frozen=True)
+class Document:
+    """The PDF of an invoice, as delivered by the bridge."""
+
+    invoice_number: str
+    data: bytes
+
+
+def safe_name(value: str) -> str:
+    """File-system safe name (same rule as the bridge)."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", str(value))
+
+
 @dataclass(slots=True)
 class AcqueData:
     """Coordinator payload."""
 
     contracts: dict[str, ContractData]
+    # New invoice PDFs by contract; consumed (saved to disk) by the coordinator.
+    documents: dict[str, list[Document]] = field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------
@@ -237,6 +255,23 @@ def parse_readings(items: Any) -> list[Reading]:
     return readings
 
 
+def _parse_documents(accounts: list[Any]) -> dict[str, list[Document]]:
+    """Invoice PDFs returned by the bridge (optional; malformed entries are skipped)."""
+    result: dict[str, list[Document]] = {}
+    for account in accounts:
+        if not isinstance(account, Mapping) or account.get("contract_pk") is None:
+            continue
+        for item in account.get("documents") or []:
+            try:
+                number = str(item["invoice_number"])
+                data = base64.b64decode(item["data"], validate=True)
+            except (KeyError, TypeError, ValueError, binascii.Error):
+                continue
+            if number and data.startswith(b"%PDF"):
+                result.setdefault(str(account["contract_pk"]), []).append(Document(number, data))
+    return result
+
+
 def parse_refresh(payload: Any) -> AcqueData:
     """Parse the answer of ``POST /refresh``."""
     if not isinstance(payload, Mapping) or not isinstance(payload.get("accounts"), list):
@@ -267,7 +302,7 @@ def parse_refresh(payload: Any) -> AcqueData:
         )
     if not contracts:
         raise AcqueApiError("The bridge returned no contracts")
-    return AcqueData(contracts=contracts)
+    return AcqueData(contracts=contracts, documents=_parse_documents(payload["accounts"]))
 
 
 # --------------------------------------------------------------------------
@@ -298,15 +333,17 @@ class BridgeClient:
         """Check that the bridge is reachable and accepts the token."""
         await self._request("GET", "/health", timeout_s=HEALTH_TIMEOUT)
 
-    async def async_refresh(self) -> AcqueData:
-        """Ask the bridge to sign in, read everything and sign out."""
+    async def async_refresh(self, known_pdfs: Collection[str] | None = None) -> AcqueData:
+        """Ask the bridge to sign in, read everything and sign out.
+
+        ``known_pdfs`` are the (safe) invoice numbers whose PDF is already saved;
+        passing it asks the bridge to also download the PDFs of newer invoices.
+        """
+        body: dict[str, Any] = {"email": self._email, "password": self._password}
+        if known_pdfs is not None:
+            body["pdf_known"] = sorted(known_pdfs)
         async with self._lock:
-            payload = await self._request(
-                "POST",
-                "/refresh",
-                timeout_s=REFRESH_TIMEOUT,
-                json={"email": self._email, "password": self._password},
-            )
+            payload = await self._request("POST", "/refresh", timeout_s=REFRESH_TIMEOUT, json=body)
         return parse_refresh(payload)
 
     async def _request(
@@ -315,7 +352,7 @@ class BridgeClient:
         path: str,
         *,
         timeout_s: int,
-        json: dict[str, str] | None = None,
+        json: dict[str, Any] | None = None,
     ) -> Any:
         url = f"{self._base}{path}"
         try:

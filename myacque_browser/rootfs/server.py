@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import hmac
 import json
 import os
@@ -10,7 +11,7 @@ from fastapi import FastAPI, Header, HTTPException
 from playwright.async_api import async_playwright
 from pydantic import BaseModel
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 TOKEN = ""
 BASE = "https://my.acque.net"
 API = BASE + "/bin/acea-myacea"
@@ -71,6 +72,9 @@ def scrub(text, *secrets):
 class Login(BaseModel):
     email: str
     password: str
+    # Numeri (puliti con safe_name) delle fatture di cui l'integrazione ha già il PDF.
+    # None = PDF non richiesti (integrazioni precedenti): il comportamento non cambia.
+    pdf_known: list[str] | None = None
 
 
 class LoginRejected(RuntimeError):
@@ -346,7 +350,40 @@ async def _login_with(p, email, password):
         raise
 
 
-async def fetch_data(context, page):
+PDF_PER_CONTRACT = 3  # fatture più recenti senza PDF scaricate a ogni richiesta
+PDF_MAX_BYTES = 8 * 1024 * 1024
+
+
+def safe_name(value):
+    """Nome sicuro per un file: lo stesso criterio è usato dall'integrazione."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", str(value))
+
+
+async def download_invoice_pdf(req, link):
+    """Scarica il PDF di una fattura come fa il pulsante "Scarica" del portale.
+
+    Best effort: in caso di problemi restituisce None, senza rompere la lettura dei dati.
+    Il link contiene identificativi del contratto: non viene mai scritto nei log.
+    """
+    try:
+        r = await req.get(
+            API + "/download?code=" + str(link),
+            headers={"Accept": "application/pdf,*/*", "Referer": BASE + "/acque/selfcare/fatture"},
+        )
+        if not r.ok:
+            log(f"download PDF non riuscito: HTTP {r.status}")
+            return None
+        body = await r.body()
+        if not body.startswith(b"%PDF") or len(body) > PDF_MAX_BYTES:
+            log(f"download PDF scartato: non è un PDF valido ({len(body)} byte)")
+            return None
+        return body
+    except Exception as e:
+        log(f"download PDF non riuscito: {type(e).__name__}")
+        return None
+
+
+async def fetch_data(context, page, known=None):
     req = context.request
     headers = {
         "Accept": "application/json, text/javascript, */*; q=0.01",
@@ -420,6 +457,20 @@ async def fetch_data(context, page):
         b = (balance or {}).get("body", {})
         rd = readings.get("body", {}).get("readings", [])
         inv = invoices.get("body", {}).get("invoices", [])
+        documents = []
+        if known is not None:
+            have = {safe_name(k) for k in known}
+            for x in inv[:PDF_PER_CONTRACT]:
+                number = str(x.get("invoiceNumber") or "")
+                if not number or not x.get("documentLink") or safe_name(number) in have:
+                    continue
+                pdf = await download_invoice_pdf(req, x["documentLink"])
+                if pdf:
+                    documents.append(
+                        {"invoice_number": number, "data": base64.b64encode(pdf).decode()}
+                    )
+            if documents:
+                log(f"PDF scaricati: {len(documents)}")
         last_r = rd[0] if rd else {}
         last_i = inv[0] if inv else {}
         unpaid = [x for x in inv if str(x.get("status", "")).lower() not in ("pagata", "paid")]
@@ -442,11 +493,13 @@ async def fetch_data(context, page):
                 "contract": clean(c),
                 "readings": [{k: x.get(k) for k in READING_KEYS} for x in rd],
                 "invoices": [{k: x.get(k) for k in INVOICE_KEYS} for x in inv],
+                "documents": documents,
             }
         )
     # Compatibilità con le versioni precedenti: i campi della prima utenza anche al livello superiore.
     if result["accounts"]:
         result.update(result["accounts"][0])
+        result.pop("documents", None)  # i PDF restano solo dentro ogni utenza
     return result
 
 
@@ -482,7 +535,7 @@ async def refresh(payload: Login, authorization: str = Header(default="")):
         browser = context = page = None
         try:
             browser, context, page = await page_login(payload.email, payload.password)
-            return await fetch_data(context, page)
+            return await fetch_data(context, page, payload.pdf_known)
         except LoginRejected as e:
             log(f"login rifiutato dal form: {scrub(e, payload.email, payload.password)[:200]}")
             # 403: il portale ha rifiutato le credenziali (401 è riservato al token dell'API).

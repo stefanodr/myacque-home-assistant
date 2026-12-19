@@ -70,6 +70,30 @@ Il primo controllo esegue un accesso vero e può richiedere fino a uno o due min
 | Stato contratto | Diagnostica: stato, numero contratto, categoria, tariffa |
 | Fatture non pagate | Sensore binario "problema": acceso se resta qualcosa da pagare; elenca le fatture non pagate |
 
+## PDF delle fatture ed evento "nuova fattura"
+
+Con l'app **0.3.0 o successiva**, il PDF di ogni nuova fattura (la bolletta sintetica) viene scaricato dall'app, salvato dall'integrazione nella tua **cartella media** (`myacque/<contratto>/<numero fattura>.pdf`) e indicato nel sensore *Ultima fattura*:
+
+- `pdf_media_content_id` — aprilo da **Media → I miei media**, oppure usalo in una card o automazione con media source;
+- `pdf_file` — il percorso del file sul computer di Home Assistant.
+
+Vengono scaricate solo le fatture più recenti senza PDF salvato (fino a tre per contratto a ogni aggiornamento), e un download fallito non influisce sugli altri dati. I file **non** vanno in `/config/www`, quindi restano protetti dall'accesso a Home Assistant. Contengono dati personali: puoi cancellarli dalla cartella media quando vuoi.
+
+Quando compare una nuova fattura viene generato l'evento `myacque_new_invoice` (non all'avvio, per non annunciare le fatture vecchie). Esempio di automazione:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: myacque_new_invoice
+actions:
+  - action: notify.notify
+    data:
+      title: "Nuova bolletta acqua"
+      message: "{{ trigger.event.data.amount }} EUR, scadenza {{ trigger.event.data.due_date }}"
+```
+
+Dati dell'evento: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` e, se il PDF è stato salvato, `pdf_file` e `pdf_media_content_id`.
+
 ## CAPTCHA
 
 L'accesso al portale usa un reCAPTCHA v3 invisibile, che valuta quanto un visitatore somigli a una persona. Il bridge **non** cerca di risolvere né di falsificare nulla: usa un browser vero, sulla pagina ufficiale, ed è lo script del sito a produrre il token. Non usa plugin "stealth" né imita comportamenti umani.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — 2026-12-19
+
+### Added
+- **Invoice PDFs**: the PDF of each new invoice is saved in the media folder (`myacque/<contract>/<invoice>.pdf`) and linked from the *Last invoice* sensor (`pdf_media_content_id`, `pdf_file`). Needs the MyAcque Browser Bridge app 0.3.0 or newer; with an older app everything else keeps working.
+- **`myacque_new_invoice` event**, fired when a new invoice appears, with amount, due date and the PDF location. See the README for an example notification.
+
+### Notes
+- Only the newest invoices without a saved PDF are downloaded (up to three per contract and refresh); a failed download never affects the other data. The files are not placed in `/config/www`.
+
+### MyAcque Browser Bridge 0.3.0
+- New optional request field `pdf_known`; the app downloads the PDF of invoices not listed there and returns it per contract in `documents`. Best effort: errors are logged without the download link.
+
 ## 0.1.1 — 2026-12-19
 
 ### Added
@@ -44,6 +56,18 @@
 ---
 
 # Registro delle modifiche
+
+## 0.2.0 — 19/12/2026
+
+### Aggiunto
+- **PDF delle fatture**: il PDF di ogni nuova fattura viene salvato nella cartella media (`myacque/<contratto>/<fattura>.pdf`) e indicato nel sensore *Ultima fattura* (`pdf_media_content_id`, `pdf_file`). Serve l'app MyAcque Browser Bridge 0.3.0 o successiva; con un'app più vecchia tutto il resto continua a funzionare.
+- **Evento `myacque_new_invoice`**, generato quando compare una nuova fattura, con importo, scadenza e posizione del PDF. Nel README c'è un esempio di notifica.
+
+### Note
+- Vengono scaricate solo le fatture più recenti senza PDF salvato (fino a tre per contratto a ogni aggiornamento); un download fallito non influisce sugli altri dati. I file non vengono messi in `/config/www`.
+
+### MyAcque Browser Bridge 0.3.0
+- Nuovo campo facoltativo `pdf_known` nella richiesta; l'app scarica il PDF delle fatture non elencate e lo restituisce per contratto in `documents`. Best effort: gli errori vengono registrati senza il link di download.
 
 ## 0.1.1 — 19/12/2026
 

@@ -31,4 +31,8 @@ REFRESH_TIMEOUT: Final = 240
 # so that a wrong password does not keep hitting the portal.
 MAX_LOGIN_FAILURES: Final = 3
 
+# Invoice PDFs are saved under <media folder>/myacque/<contract>/<invoice>.pdf
+MEDIA_SUBDIR: Final = "myacque"
+EVENT_NEW_INVOICE: Final = "myacque_new_invoice"
+
 CURRENCY_EUR: Final = "EUR"
