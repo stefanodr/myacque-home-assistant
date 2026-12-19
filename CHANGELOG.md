@@ -1,0 +1,53 @@
+# Changelog
+
+## 0.1.0 — 2026-12-19
+
+### Added
+- Initial release of the integration. It reads the Acque SpA customer area through the **MyAcque Browser Bridge** app (0.2.0 or newer), which signs in with a real browser and signs out again. Read-only.
+- One device per contract with sensors: outstanding balance, overdue balance, last invoice (amount, due date, status), meter reading, last actual reading, last reading date, contract status.
+- "Unpaid invoices" binary sensor.
+- Config flow with bridge address and token, re-authentication flow, update interval option (1–24 h), diagnostics with redaction.
+- English and Italian translations.
+
+### MyAcque Browser Bridge 0.2.0 (stable)
+- First stable release of the bridge app; includes all fixes from the 0.2.0 betas (cookie banner, sign-in detection, Playwright lifetime).
+
+### MyAcque Browser Bridge 0.2.0-beta.7
+- Fixed the "Target page, context or browser has been closed" error: Playwright was stopped as soon as sign-in finished, so reading the data found everything closed. It now stays running until the request ends. Removed the beta.6 debug output.
+
+### MyAcque Browser Bridge 0.2.0-beta.6
+- Waits for the private area to load after sign-in before reading data; lighter Chromium (no images, fonts or media; one renderer process; JS memory cap); Chromium messages and browser state in the app log.
+
+### MyAcque Browser Bridge 0.2.0-beta.5
+- Fixed a successful sign-in being treated as a failure when the Gigya response body could no longer be read after the portal navigated; success is now also confirmed by navigation to the private area.
+
+### MyAcque Browser Bridge 0.2.0-beta.4
+- Diagnostic log lines (Chromium exit, page crash, navigations) and `--disable-gpu`, to investigate the browser closing right after sign-in.
+
+### MyAcque Browser Bridge 0.2.0-beta.3
+- Waits for the cookie banner (up to 8 s) and accepts it before signing in; if the sign-in click fails it retries and falls back to the Enter key; longer error log (credentials scrubbed).
+
+### MyAcque Browser Bridge 0.2.0-beta.2
+- Signs out of the portal after every request; credentials are scrubbed from error messages and logs; only the visible login fields are used.
+- Recognizes login errors (wrong password, CAPTCHA) right away: HTTP 403 `login_rejected`.
+- One request at a time; page `tid` tokens read like a browser does.
+- Returns contract, readings and invoices (no personal data); constant-time token check; port no longer exposed on the LAN.
+
+---
+
+# Registro delle modifiche
+
+## 0.1.0 — 19/12/2026
+
+### Aggiunto
+- Prima versione dell'integrazione. Legge l'area clienti di Acque SpA tramite l'app **MyAcque Browser Bridge** (0.2.0 o successiva), che accede con un browser vero e si disconnette. Sola lettura.
+- Un dispositivo per contratto con sensori: saldo da pagare, saldo scaduto, ultima fattura (importo, scadenza, stato), lettura contatore, ultima lettura reale, data ultima lettura, stato contratto.
+- Sensore binario "Fatture non pagate".
+- Configurazione con indirizzo e token del bridge, riautenticazione, opzione per l'intervallo di aggiornamento (1–24 h), diagnostica con dati oscurati.
+- Traduzioni in inglese e italiano.
+
+### MyAcque Browser Bridge 0.2.0-beta.2
+- Si disconnette dal portale dopo ogni richiesta; le credenziali sono oscurate da errori e log; si usano solo i campi di accesso visibili.
+- Riconosce subito gli errori di accesso (password errata, CAPTCHA): HTTP 403 `login_rejected`.
+- Una richiesta alla volta; i token `tid` delle pagine letti come fa un browser.
+- Restituisce contratto, letture e fatture (senza dati personali); confronto del token a tempo costante; porta non più esposta sulla rete locale.

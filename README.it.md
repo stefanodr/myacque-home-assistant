@@ -1,0 +1,107 @@
+# MyAcque per Home Assistant
+
+<img src="custom_components/myacque/brand/logo.png" alt="Acque" height="60">
+
+[🇬🇧 English](README.md)
+
+Integrazione [Home Assistant](https://www.home-assistant.io/) in sola lettura per l'area clienti di **Acque SpA** ([my.acque.net](https://my.acque.net)). Mostra saldo, fatture e letture del contatore, così puoi creare automazioni e notifiche (nuova fattura, scadenza, nuova lettura) e alimentare la sezione Acqua della dashboard Energia.
+
+> **Non ufficiale.** Il progetto non è affiliato, approvato né supportato da Acque SpA. Legge solo dati che vedresti comunque accedendo al sito.
+
+> Il logo è un marchio di Acque SpA ed è usato qui solo per identificare il servizio con cui l'integrazione comunica.
+
+## Come funziona
+
+L'accesso al portale è protetto da un reCAPTCHA invisibile di Google, quindi un login HTTP semplice da Home Assistant viene rifiutato. Questo repository ha perciò **due parti**:
+
+1. **MyAcque Browser Bridge** — un'app (add-on) di Home Assistant che apre un vero Chromium sulla pagina di login ufficiale, accede con le tue credenziali, legge i dati e **si disconnette**.
+2. **MyAcque** — l'integrazione, che chiede i dati all'app e crea le entità.
+
+## Requisiti
+
+- Home Assistant OS o Supervised (servono le app), solo **amd64**.
+- Circa mezzo gigabyte di RAM libera durante un aggiornamento (da pochi secondi a un minuto, ogni qualche ora).
+
+## Installazione
+
+### 1. L'app (MyAcque Browser Bridge)
+
+1. **Impostazioni → App → Store delle app** → ⋮ → **Repository**, aggiungi `https://github.com/stefanodr/myacque-home-assistant`.
+2. Installa **MyAcque Browser Bridge**.
+3. Nella **Configurazione** imposta `api_token` con una stringa lunga e casuale, poi **Avvia** l'app (abilita *Avvio all'avvio*).
+
+### 2. L'integrazione
+
+**Con HACS (consigliato):**
+
+1. Apri **HACS** e cerca **MyAcque**.
+2. Premi **Scarica** e riavvia Home Assistant.
+
+**Repository personalizzato (alternativa):** in **HACS** ⋮ → **Repository personalizzati**, aggiungi `https://github.com/stefanodr/myacque-home-assistant` con tipo **Integrazione**, scarica **MyAcque** e riavvia.
+
+**Manuale:** copia `custom_components/myacque` nella cartella `custom_components` e riavvia.
+
+### 3. Aggiungila
+
+**Impostazioni → Dispositivi e servizi → Aggiungi integrazione → MyAcque**, e inserisci:
+
+- e-mail e password che usi su my.acque.net;
+- l'indirizzo del bridge (predefinito `http://local-myacque-browser:8099`);
+- l'`api_token` impostato nell'app.
+
+Il primo controllo esegue un accesso vero e può richiedere fino a uno o due minuti. Subito dopo la configurazione esegue un altro accesso per caricare i dati.
+
+**Opzioni** (⚙ sull'integrazione): intervallo di aggiornamento, da 1 a 24 ore (predefinito 6). Fatture e letture cambiano raramente; ogni aggiornamento è un vero accesso al portale, quindi non interrogare spesso.
+
+## Cosa ottieni (per ogni contratto)
+
+| Entità | Descrizione |
+| --- | --- |
+| Saldo da pagare | Importo attualmente dovuto (EUR) |
+| Saldo scaduto | Parte del saldo con scadenza già passata (EUR) |
+| Ultima fattura | Importo dell'ultima fattura; attributi: numero, tipo, stato, data di emissione e scadenza, residuo |
+| Scadenza ultima fattura | Data di scadenza dell'ultima fattura |
+| Stato ultima fattura | Testo di stato del portale (es. "Pagata") |
+| Lettura contatore | Ultima lettura in m³ (reale o stimata), `total_increasing`, utilizzabile nella dashboard Energia; attributi: data, tipo, matricola |
+| Ultima lettura reale | Ultima lettura effettuata da un operatore o autolettura |
+| Data ultima lettura | Data dell'ultima lettura |
+| Stato contratto | Diagnostica: stato, numero contratto, categoria, tariffa |
+| Fatture non pagate | Sensore binario "problema": acceso se resta qualcosa da pagare; elenca le fatture non pagate |
+
+## CAPTCHA
+
+L'accesso al portale usa un reCAPTCHA v3 invisibile, che valuta quanto un visitatore somigli a una persona. Il bridge **non** cerca di risolvere né di falsificare nulla: usa un browser vero, sulla pagina ufficiale, ed è lo script del sito a produrre il token. Non usa plugin "stealth" né imita comportamenti umani.
+
+Il successo quindi non è garantito. Se il portale o Google rifiutano l'accesso, l'integrazione lo dice (*"Il portale ha richiesto un CAPTCHA…"* oppure *"L'accesso al portale non si è completato…"*) e da qui non si può fare altro. Apri una issue con le righe rilevanti del log dell'app (senza credenziali).
+
+Una password rifiutata ferma subito gli aggiornamenti e avvia la riautenticazione. Lo stesso fanno tre accessi di fila falliti senza un motivo chiaro, così una password sbagliata non continua a colpire il portale.
+
+## Privacy e sicurezza
+
+- La password del portale è salvata nella config entry di Home Assistant, come per ogni integrazione che accede a un servizio cloud, e viene inviata all'app sulla rete interna di Home Assistant (HTTP semplice, non esce dal sistema). La porta dell'app **non** è esposta sulla rete locale per impostazione predefinita.
+- L'app restituisce solo i campi che servono all'integrazione: niente nome, indirizzo o codice fiscale.
+- Il download della diagnostica oscura e-mail, password, indirizzo/token del bridge e identificativi dei contratti.
+- L'integrazione non chiama mai endpoint di pagamento, autolettura o modifica contrattuale.
+
+## Risoluzione problemi
+
+Controlla prima il **log dell'app** (Impostazioni → App → MyAcque Browser Bridge → Log). Per l'integrazione attiva il log di debug e apri una issue con le righe rilevanti (togli i dati personali):
+
+```yaml
+logger:
+  logs:
+    custom_components.myacque: debug
+```
+
+## Sviluppo
+
+```bash
+pip install -r requirements_test.txt
+pytest
+```
+
+I test usano un bridge finto e un browser finto con dati sintetici; non serve un account reale.
+
+## Licenza
+
+MIT

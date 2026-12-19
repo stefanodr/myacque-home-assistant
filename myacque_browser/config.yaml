@@ -1,0 +1,19 @@
+name: MyAcque Browser Bridge
+version: "0.2.0"
+slug: myacque_browser
+description: Browser Chromium per autenticazione Gigya ufficiale e recupero dati MyAcque
+url: https://github.com/stefanodr/myacque-home-assistant
+arch: [amd64]
+startup: services
+boot: auto
+init: false
+# L'integrazione raggiunge l'app dall'interno di Home Assistant
+# (http://local-myacque-browser:8099): la porta non va esposta sulla rete locale.
+ports:
+  8099/tcp: null
+ports_description:
+  8099/tcp: API locale per l'integrazione MyAcque (non esposta di default)
+options:
+  api_token: ""
+schema:
+  api_token: str

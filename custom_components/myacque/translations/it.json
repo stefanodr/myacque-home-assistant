@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MyAcque – area clienti Acque SpA",
+        "description": "Inserisci e-mail e password che usi su my.acque.net, più l'indirizzo e il token API dell'app **MyAcque Browser Bridge**. Il primo controllo esegue un accesso con un browser vero e può richiedere fino a uno o due minuti. L'integrazione è in sola lettura.",
+        "data": {
+          "email": "E-mail",
+          "password": "Password",
+          "bridge_url": "Indirizzo del bridge",
+          "bridge_token": "Token API del bridge"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Accedi di nuovo",
+        "description": "L'accesso per {email} non è riuscito. Inserisci la password attuale e, se l'hai cambiato, il token API del bridge.",
+        "data": {
+          "password": "Password",
+          "bridge_token": "Token API del bridge"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Il portale ha rifiutato e-mail o password.",
+      "invalid_token": "Il bridge ha rifiutato il token API (vedi le opzioni dell'app).",
+      "captcha_required": "Il portale ha richiesto un CAPTCHA che il browser del bridge non ha superato. Vedi il README, sezione \"CAPTCHA\".",
+      "login_failed": "L'accesso al portale non si è completato (password errata, CAPTCHA o blocco di sicurezza). Controlla il log dell'app bridge.",
+      "cannot_connect": "Impossibile raggiungere MyAcque Browser Bridge. L'app è avviata e l'indirizzo è corretto?",
+      "unknown": "Risposta inattesa. Controlla i log di Home Assistant e del bridge."
+    },
+    "abort": {
+      "already_configured": "Questo account è già configurato.",
+      "reauth_successful": "Credenziali aggiornate."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni MyAcque",
+        "data": {
+          "scan_interval_hours": "Intervallo di aggiornamento (ore)"
+        },
+        "data_description": {
+          "scan_interval_hours": "Ogni quanto viene letto il portale. Fatture e letture cambiano raramente, quindi bastano alcune ore."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Saldo da pagare"
+      },
+      "overdue_balance": {
+        "name": "Saldo scaduto"
+      },
+      "last_invoice": {
+        "name": "Ultima fattura"
+      },
+      "last_invoice_due_date": {
+        "name": "Scadenza ultima fattura"
+      },
+      "last_invoice_status": {
+        "name": "Stato ultima fattura"
+      },
+      "meter_reading": {
+        "name": "Lettura contatore"
+      },
+      "last_actual_reading": {
+        "name": "Ultima lettura reale"
+      },
+      "last_reading_date": {
+        "name": "Data ultima lettura"
+      },
+      "contract_status": {
+        "name": "Stato contratto"
+      }
+    },
+    "binary_sensor": {
+      "unpaid_invoices": {
+        "name": "Fatture non pagate"
+      }
+    }
+  }
+}

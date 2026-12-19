@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MyAcque – Acque SpA customer area",
+        "description": "Enter the e-mail and password you use on my.acque.net, and the address and API token of the **MyAcque Browser Bridge** app. The first check signs in with a real browser and can take up to a minute or two. The integration is read-only.",
+        "data": {
+          "email": "E-mail",
+          "password": "Password",
+          "bridge_url": "Bridge address",
+          "bridge_token": "Bridge API token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The login for {email} failed. Enter the current password and, if you changed it, the bridge API token.",
+        "data": {
+          "password": "Password",
+          "bridge_token": "Bridge API token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The portal rejected the e-mail or password.",
+      "invalid_token": "The bridge rejected the API token (see the app options).",
+      "captcha_required": "The portal asked for a CAPTCHA that the bridge's browser could not pass. See the README, section \"CAPTCHA\".",
+      "login_failed": "The portal login did not complete (wrong password, CAPTCHA or security block). Check the bridge app log.",
+      "cannot_connect": "Cannot reach the MyAcque Browser Bridge. Is the app running, and is the address right?",
+      "unknown": "Unexpected answer. Check the Home Assistant and bridge logs."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "MyAcque options",
+        "data": {
+          "scan_interval_hours": "Update interval (hours)"
+        },
+        "data_description": {
+          "scan_interval_hours": "How often the portal is read. Invoices and readings change rarely, so a few hours are plenty."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Outstanding balance"
+      },
+      "overdue_balance": {
+        "name": "Overdue balance"
+      },
+      "last_invoice": {
+        "name": "Last invoice"
+      },
+      "last_invoice_due_date": {
+        "name": "Last invoice due date"
+      },
+      "last_invoice_status": {
+        "name": "Last invoice status"
+      },
+      "meter_reading": {
+        "name": "Meter reading"
+      },
+      "last_actual_reading": {
+        "name": "Last actual reading"
+      },
+      "last_reading_date": {
+        "name": "Last reading date"
+      },
+      "contract_status": {
+        "name": "Contract status"
+      }
+    },
+    "binary_sensor": {
+      "unpaid_invoices": {
+        "name": "Unpaid invoices"
+      }
+    }
+  }
+}

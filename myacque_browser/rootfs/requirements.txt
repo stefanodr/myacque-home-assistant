@@ -1,0 +1,4 @@
+fastapi==0.115.12
+uvicorn==0.34.2
+playwright==1.52.0
+aiohttp==3.11.18
