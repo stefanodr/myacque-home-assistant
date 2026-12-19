@@ -46,10 +46,12 @@ The portal's login is protected by an invisible Google reCAPTCHA, so a plain HTT
 **Settings → Devices & services → Add integration → MyAcque**, and enter:
 
 - the e-mail and password you use on my.acque.net;
-- the bridge address (default `http://local-myacque-browser:8099`);
+- the bridge address (default `http://f82ae9ee-myacque-browser:8099`). The `f82ae9ee` part comes from the repository address, so it is the same for everyone who installs the app from this repository; if the connection fails, open the app's **Info** page, read its **host name** and use `http://<host name>:8099`;
 - the `api_token` you set in the app.
 
 The first check performs a real login and can take up to a minute or two. Setup then logs in once more to load the data.
+
+**Changed or reinstalled the app?** Use ⋮ → **Reconfigure** on the integration to change the bridge address and token without removing it.
 
 **Options** (⚙ on the integration): update interval, 1–24 hours (default 6). Invoices and readings change rarely; every refresh is a real login on the portal, so do not poll often.
 

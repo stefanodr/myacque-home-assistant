@@ -46,10 +46,12 @@ L'accesso al portale è protetto da un reCAPTCHA invisibile di Google, quindi un
 **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → MyAcque**, e inserisci:
 
 - e-mail e password che usi su my.acque.net;
-- l'indirizzo del bridge (predefinito `http://local-myacque-browser:8099`);
+- l'indirizzo del bridge (predefinito `http://f82ae9ee-myacque-browser:8099`). La parte `f82ae9ee` deriva dall'indirizzo del repository, quindi è uguale per tutti quelli che installano l'app da questo repository; se la connessione fallisce, apri la scheda **Info** dell'app, leggi il **nome host** e usa `http://<nome host>:8099`;
 - l'`api_token` impostato nell'app.
 
 Il primo controllo esegue un accesso vero e può richiedere fino a uno o due minuti. Subito dopo la configurazione esegue un altro accesso per caricare i dati.
+
+**Hai cambiato o reinstallato l'app?** Usa ⋮ → **Riconfigura** sull'integrazione per cambiare indirizzo e token del bridge senza rimuoverla.
 
 **Opzioni** (⚙ sull'integrazione): intervallo di aggiornamento, da 1 a 24 ore (predefinito 6). Fatture e letture cambiano raramente; ogni aggiornamento è un vero accesso al portale, quindi non interrogare spesso.
 

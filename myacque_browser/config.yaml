@@ -8,7 +8,7 @@ startup: services
 boot: auto
 init: false
 # L'integrazione raggiunge l'app dall'interno di Home Assistant
-# (http://local-myacque-browser:8099): la porta non va esposta sulla rete locale.
+# (http://f82ae9ee-myacque-browser:8099): la porta non va esposta sulla rete locale.
 ports:
   8099/tcp: null
 ports_description:

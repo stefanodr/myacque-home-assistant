@@ -20,7 +20,7 @@ BASE_URL: Final = "https://my.acque.net"
 CONF_BRIDGE_URL: Final = "bridge_url"
 CONF_BRIDGE_TOKEN: Final = "bridge_token"
 # Internal hostname of the app on the Home Assistant network.
-DEFAULT_BRIDGE_URL: Final = "http://local-myacque-browser:8099"
+DEFAULT_BRIDGE_URL: Final = "http://f82ae9ee-myacque-browser:8099"
 USER_AGENT: Final = (
     "HomeAssistant-MyAcque/0.1 (+https://github.com/stefanodr/myacque-home-assistant)"
 )

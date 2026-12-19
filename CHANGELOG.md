@@ -5,6 +5,9 @@
 ### Added
 - "Reconfigure" option: change the bridge address and API token without removing the integration (for example after reinstalling the MyAcque Browser Bridge app from the app store, which changes its address). Only the bridge is checked; no portal login is made.
 
+### Changed
+- The default bridge address is now `http://f82ae9ee-myacque-browser:8099`, the one the app gets when installed from this repository's app store. README and app docs explain how to find the host name if it differs.
+
 ## 0.1.0 — 2026-12-19
 
 ### Added
@@ -46,6 +49,9 @@
 
 ### Aggiunto
 - Voce "Riconfigura": permette di cambiare indirizzo e token API del bridge senza rimuovere l'integrazione (per esempio dopo aver reinstallato l'app MyAcque Browser Bridge dallo store, che ne cambia l'indirizzo). Viene controllato solo il bridge, senza accedere al portale.
+
+### Modificato
+- L'indirizzo predefinito del bridge è ora `http://f82ae9ee-myacque-browser:8099`, quello che l'app ottiene se installata dallo store di questo repository. README e documentazione dell'app spiegano come trovare il nome host se è diverso.
 
 ## 0.1.0 — 19/12/2026
 
