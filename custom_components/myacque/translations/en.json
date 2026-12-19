@@ -21,7 +21,7 @@
       },
       "reconfigure": {
         "title": "Change the bridge",
-        "description": "Use this after reinstalling or moving the MyAcque Browser Bridge app. Its address is shown on the app's Info page (host name), in the form http://<host name>:8099.",
+        "description": "Use this after reinstalling or moving the MyAcque Browser Bridge app. Its address is shown on the app's Info page (host name), in the form http://HOSTNAME:8099 (replace HOSTNAME with that name).",
         "data": {
           "bridge_url": "Bridge address",
           "bridge_token": "Bridge API token"
