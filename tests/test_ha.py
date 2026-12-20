@@ -415,3 +415,48 @@ async def test_meter_reading_exposes_the_reading_history(hass: HomeAssistant, mo
     assert attrs["history"][1]["type"] == "actual"
     # The "last actual reading" sensor keeps only its own reading.
     assert "history" not in hass.states.get("sensor.casa_last_actual_reading").attributes
+
+
+async def test_websocket_summary_feeds_the_cards(
+    hass: HomeAssistant, hass_ws_client, tmp_path
+) -> None:
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch(f"{INIT}.async_refresh", return_value=_with_pdf("A2")):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": "myacque/summary"})
+    result = (await client.receive_json())["result"]
+    assert result["entry_id"] == entry.entry_id
+    contract = result["contracts"][0]
+    assert contract["contract_pk"] == PK
+    assert contract["balance"]["balance"] == 12.5
+    assert contract["last_invoice"]["number"] == "A2"
+    assert contract["last_invoice"]["pdf_url"].startswith(f"/api/myacque/invoice/{PK}/A2?authSig=")
+    dates = [r["date"] for r in contract["readings"]]
+    assert dates == sorted(dates, reverse=True) and contract["readings"][0]["type"] in (
+        "actual",
+        "estimated",
+    )
+
+    await client.send_json({"id": 2, "type": "myacque/summary", "entry_id": "nope"})
+    reply = await client.receive_json()
+    assert reply["success"] is False and reply["error"]["code"] == "not_found"
+
+
+async def test_cards_script_is_served_and_registered(
+    hass: HomeAssistant, hass_client, socket_enabled
+) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch(f"{INIT}.async_refresh", return_value=_data()):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    client = await hass_client()
+    resp = await client.get("/myacque_static/myacque-cards.js")
+    assert resp.status == 200
+    text = await resp.text()
+    assert "myacque-billing-card" in text and "myacque-readings-card" in text

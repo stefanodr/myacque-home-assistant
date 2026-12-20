@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-20
+
+### Added
+- **Two dashboard cards**, loaded automatically by the integration (no resource to add): `custom:myacque-billing-card` (balance, last invoice, due date with days left, *Open PDF* button, other unpaid invoices) and `custom:myacque-readings-card` (latest reading, chart of the readings and differences between them). Italian and English, light and dark themes.
+- WebSocket command `myacque/summary`, used by the cards.
+
+### Notes
+- The integration now depends on the `frontend` and `websocket_api` components (always present in Home Assistant).
+
 ## 0.3.1 — 2026-12-20
 
 ### Changed
@@ -76,6 +85,15 @@
 ---
 
 # Registro delle modifiche
+
+## 0.4.0 — 20/12/2026
+
+### Aggiunto
+- **Due schede per la dashboard**, caricate automaticamente dall'integrazione (nessuna risorsa da aggiungere): `custom:myacque-billing-card` (saldo, ultima fattura, scadenza con i giorni rimasti, pulsante *Apri PDF*, altre fatture da pagare) e `custom:myacque-readings-card` (ultima lettura, grafico delle letture e differenze tra una e l'altra). In italiano e inglese, tema chiaro e scuro.
+- Comando WebSocket `myacque/summary`, usato dalle schede.
+
+### Note
+- L'integrazione ora dipende dai componenti `frontend` e `websocket_api` (sempre presenti in Home Assistant).
 
 ## 0.3.1 — 20/12/2026
 

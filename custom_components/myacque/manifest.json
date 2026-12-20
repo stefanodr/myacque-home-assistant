@@ -3,11 +3,11 @@
   "name": "MyAcque",
   "codeowners": ["@stefanodr"],
   "config_flow": true,
-  "dependencies": ["http"],
+  "dependencies": ["frontend", "http", "websocket_api"],
   "documentation": "https://github.com/stefanodr/myacque-home-assistant",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/stefanodr/myacque-home-assistant/issues",
   "requirements": [],
-  "version": "0.3.1"
+  "version": "0.4.0"
 }

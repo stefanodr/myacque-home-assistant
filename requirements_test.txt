@@ -3,3 +3,4 @@ ruff
 fastapi
 httpx
 playwright
+home-assistant-frontend

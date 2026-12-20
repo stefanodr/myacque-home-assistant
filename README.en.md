@@ -98,6 +98,26 @@ actions:
 
 Event data: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` and, when the PDF was saved, `pdf_file` and `pdf_url`.
 
+## Dashboard cards
+
+The integration ships two cards, available right after the update (no resource to add; if you do not see them, reload the page with Ctrl+F5):
+
+```yaml
+type: custom:myacque-billing-card   # Water bill: balance, last invoice, due date and PDF
+title: Water bill                   # optional
+```
+
+```yaml
+type: custom:myacque-readings-card  # Water readings: latest reading, chart and differences
+title: Water readings               # optional
+months: 12                          # months shown in the chart (0 = all)
+rows: 6                             # history rows
+```
+
+Common options (all optional): `entry` (config entry ID, if you have more than one) and `contract` (contract number, to show only one). The *Bill* card also has `show_unpaid: false` to hide the list of other unpaid invoices. They also appear in the card picker ("MyAcque").
+
+The **Open PDF** button uses the same signed link as `pdf_url`. The *Readings* card shows the supplier's readings and self-readings, not monthly consumption.
+
 ## Blueprint: phone notifications
 
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)

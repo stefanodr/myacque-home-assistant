@@ -98,6 +98,26 @@ actions:
 
 Dati dell'evento: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` e, se il PDF è stato salvato, `pdf_file` e `pdf_url`.
 
+## Schede per la dashboard
+
+L'integrazione porta con sé due schede, già disponibili dopo l'aggiornamento (senza aggiungere risorse; se non le vedi, ricarica la pagina con Ctrl+F5):
+
+```yaml
+type: custom:myacque-billing-card   # Bolletta acqua: saldo, ultima fattura, scadenza e PDF
+title: Bolletta acqua               # facoltativo
+```
+
+```yaml
+type: custom:myacque-readings-card  # Letture acqua: ultima lettura, grafico e differenze
+title: Letture acqua                # facoltativo
+months: 12                          # mesi mostrati nel grafico (0 = tutti)
+rows: 6                             # righe dello storico
+```
+
+Opzioni comuni (tutte facoltative): `entry` (ID della voce di configurazione, se ne hai più di una), `contract` (numero del contratto, per mostrarne uno solo). La scheda *Bolletta* ha anche `show_unpaid: false` per nascondere l'elenco delle altre fatture da pagare. Si trovano anche nel selettore delle schede ("MyAcque").
+
+Il pulsante **Apri PDF** usa lo stesso link firmato di `pdf_url`. La scheda *Letture* mostra le letture del fornitore e le autoletture, non un consumo mensile.
+
 ## Blueprint: notifiche su cellulare
 
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)
