@@ -100,7 +100,7 @@ Event data: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `is
 
 ## Blueprint: phone notifications
 
-[Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)
 
 The blueprint `blueprints/automation/myacque/invoice_alerts.yaml` creates an automation with three push alerts (Home Assistant 2024.10 or newer). Import it with the button above, then **Settings → Automations → Create → Use a blueprint**.
 

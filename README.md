@@ -100,9 +100,9 @@ Dati dell'evento: `contract`, `contract_pk`, `invoice_number`, `amount`, `status
 
 ## Blueprint: notifiche su cellulare
 
-[Importa il blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)
 
-Il blueprint `blueprints/automation/myacque/invoice_alerts.yaml` crea un'automazione con tre avvisi push (Home Assistant 2024.10 o successivo). Importalo col pulsante sopra, poi **Impostazioni → Automazioni → Crea → Usa un blueprint**.
+Il blueprint `blueprints/automation/myacque/invoice_alerts.yaml` crea un'automazione con tre avvisi push (Home Assistant 2024.10 o successivo). Importalo con il pulsante sopra, poi **Impostazioni → Automazioni → Crea → Usa un blueprint**.
 
 1. **Nuova fattura** — importo e scadenza; toccando la notifica si apre il PDF (`pdf_url`).
 2. **Promemoria scadenza** — solo se ci sono fatture da pagare; di default il giorno prima alle 9:00, con giorni e ora a scelta (0 = il giorno stesso).
