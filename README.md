@@ -98,6 +98,25 @@ actions:
 
 Dati dell'evento: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` e, se il PDF è stato salvato, `pdf_file` e `pdf_url`.
 
+## Blueprint: notifiche su cellulare
+
+[Importa il blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)
+
+Il blueprint `blueprints/automation/myacque/invoice_alerts.yaml` crea un'automazione con tre avvisi push (Home Assistant 2024.10 o successivo). Importalo col pulsante sopra, poi **Impostazioni → Automazioni → Crea → Usa un blueprint**.
+
+1. **Nuova fattura** — importo e scadenza; toccando la notifica si apre il PDF (`pdf_url`).
+2. **Promemoria scadenza** — solo se ci sono fatture da pagare; di default il giorno prima alle 9:00, con giorni e ora a scelta (0 = il giorno stesso).
+3. **Promemoria autolettura** (disattivato di default) — nel giorno del mese che scegli, solo se l'ultima lettura reale è più vecchia del numero di giorni indicato; toccando la notifica si apre la pagina autolettura del portale.
+
+Dove sono i limiti:
+- **Il PDF non può essere allegato** alla notifica: iOS e Android non permettono allegati PDF. Si apre toccandola, e come si comporta dipende dall'app (su Android il PDF può essere scaricato invece di essere mostrato).
+- L'integrazione **non legge la finestra di autolettura del portale**: il giorno lo scegli tu, in base alla bolletta o alla pagina autolettura del sito.
+- Il blueprint **non invia mai** autoletture né pagamenti: avvisa soltanto.
+
+## Storico delle letture
+
+Il sensore *Lettura contatore* ha l'attributo `history` con le letture dell'ultimo anno (data, valore, tipo `actual` o `estimated`), dalla più recente. Sono autoletture e letture occasionali del fornitore, non un consumo mensile.
+
 ## CAPTCHA
 
 L'accesso al portale usa un reCAPTCHA v3 invisibile, che valuta quanto un visitatore somigli a una persona. Il bridge **non** cerca di risolvere né di falsificare nulla: usa un browser vero, sulla pagina ufficiale, ed è lo script del sito a produrre il token. Non usa plugin "stealth" né imita comportamenti umani.

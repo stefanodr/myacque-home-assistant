@@ -98,6 +98,25 @@ actions:
 
 Event data: `contract`, `contract_pk`, `invoice_number`, `amount`, `status`, `issue_date`, `due_date` and, when the PDF was saved, `pdf_file` and `pdf_url`.
 
+## Blueprint: phone notifications
+
+[Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fstefanodr%2Fmyacque-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fmyacque%2Finvoice_alerts.yaml)
+
+The blueprint `blueprints/automation/myacque/invoice_alerts.yaml` creates an automation with three push alerts (Home Assistant 2024.10 or newer). Import it with the button above, then **Settings → Automations → Create → Use a blueprint**.
+
+1. **New invoice** — amount and due date; tapping the notification opens the PDF (`pdf_url`).
+2. **Due date reminder** — only while something is unpaid; by default the day before at 09:00, with days and time of your choice (0 = the due day).
+3. **Self-reading reminder** (off by default) — on the day of the month you choose, only if the last actual reading is older than the number of days you set; tapping opens the portal's self-reading page.
+
+Limits:
+- **The PDF cannot be attached** to a notification: iOS and Android do not allow PDF attachments. It opens when you tap, and what happens next depends on the app (on Android the PDF may be downloaded instead of shown).
+- The integration **does not read the portal's self-reading window**: you pick the day, from your bill or the portal's self-reading page.
+- The blueprint **never submits** readings or payments: it only notifies.
+
+## Reading history
+
+The *Meter reading* sensor has a `history` attribute with the readings of the last year (date, value, type `actual` or `estimated`), newest first. They are self-readings and occasional readings by the supplier, not monthly consumption.
+
 ## CAPTCHA
 
 The portal's login uses an invisible reCAPTCHA v3, which scores how much a visitor looks like a person. The bridge does **not** try to solve or fake anything: it uses a real browser, on the official page, and the site's own script produces the token. It does not install stealth plugins or imitate human behaviour.

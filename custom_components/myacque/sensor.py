@@ -39,11 +39,23 @@ def _reading_attrs(data: ContractData, actual: bool) -> dict[str, Any]:
     reading = data.last_actual_reading if actual else data.last_reading
     if reading is None:
         return {}
-    return {
+    attrs: dict[str, Any] = {
         "reading_date": reading.day.isoformat(),
         "reading_type": _READING_KINDS.get(reading.kind, reading.kind.lower()),
         "meter_serial": data.meter_serial,
     }
+    if not actual:
+        # The portal's reading history (actual and estimated), newest first. These are
+        # self-readings and occasional readings by the supplier, not monthly consumption.
+        attrs["history"] = [
+            {
+                "date": item.day.isoformat(),
+                "value": item.value,
+                "type": _READING_KINDS.get(item.kind, item.kind.lower()),
+            }
+            for item in data.readings
+        ]
+    return attrs
 
 
 def _invoice_attrs(data: ContractData) -> dict[str, Any]:

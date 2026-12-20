@@ -403,3 +403,15 @@ def test_invoice_path_cannot_leave_the_media_folder(tmp_path) -> None:
     for bad in (("..", "A"), ("1", ".."), (".", "A"), ("", "A"), ("1", "")):
         assert invoice_path(tmp_path, *bad) is None
     assert invoice_path(tmp_path, "../x", "A") == tmp_path / "myacque" / ".._x" / "A.pdf"
+
+
+async def test_meter_reading_exposes_the_reading_history(hass: HomeAssistant, mock_fetch) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    attrs = hass.states.get("sensor.casa_meter_reading").attributes
+    assert attrs["history"][0] == {"date": "2026-11-18", "value": 369.0, "type": "estimated"}
+    assert attrs["history"][1]["type"] == "actual"
+    # The "last actual reading" sensor keeps only its own reading.
+    assert "history" not in hass.states.get("sensor.casa_last_actual_reading").attributes

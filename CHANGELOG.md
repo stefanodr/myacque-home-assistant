@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-20
+
+### Added
+- **Blueprint** `blueprints/automation/myacque/invoice_alerts.yaml`: push notifications on your phone for a new invoice (tapping opens the PDF), a due date reminder (by default the day before, configurable) and an optional self-reading reminder. It only notifies; it never submits readings or payments. PDF files cannot be attached to a notification (iOS and Android do not allow it).
+- `history` attribute on the *Meter reading* sensor: the readings of the last year (date, value, type), newest first.
+
+### Notes
+- The integration does not read the portal's self-reading window; the reminder uses the day of the month you choose.
+
 ## 0.2.1 — 2026-12-19
 
 ### Fixed
@@ -62,6 +71,15 @@
 ---
 
 # Registro delle modifiche
+
+## 0.3.0 — 20/12/2026
+
+### Aggiunto
+- **Blueprint** `blueprints/automation/myacque/invoice_alerts.yaml`: notifiche push sul cellulare per una nuova fattura (toccandola si apre il PDF), promemoria prima della scadenza (di default il giorno prima, configurabile) e promemoria facoltativo per l'autolettura. Avvisa soltanto: non invia mai autoletture né pagamenti. I PDF non si possono allegare a una notifica (iOS e Android non lo permettono).
+- Attributo `history` sul sensore *Lettura contatore*: le letture dell'ultimo anno (data, valore, tipo), dalla più recente.
+
+### Note
+- L'integrazione non legge la finestra di autolettura del portale; il promemoria usa il giorno del mese che scegli.
 
 ## 0.2.1 — 19/12/2026
 

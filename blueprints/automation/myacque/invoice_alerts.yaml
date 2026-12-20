@@ -1,0 +1,249 @@
+blueprint:
+  name: MyAcque - bolletta e autolettura / water bill and self-reading alerts
+  description: >-
+    **IT** — Notifiche push per l'integrazione MyAcque: (1) nuova fattura, con il PDF che si
+    apre toccando la notifica; (2) promemoria prima della scadenza della fattura da pagare
+    (di default il giorno prima); (3) promemoria per comunicare l'autolettura. Il blueprint
+    non invia mai autoletture né pagamenti: avvisa soltanto.
+
+
+    **EN** — Push notifications for the MyAcque integration: (1) new invoice, with the PDF
+    opening when you tap the notification; (2) reminder before the due date of an unpaid
+    invoice (the day before by default); (3) reminder to submit the self-reading. It never
+    submits readings or payments: it only notifies.
+
+
+    Note / Nota: iOS and Android cannot attach PDF files to a notification. / iOS e Android
+    non permettono di allegare un PDF a una notifica.
+  domain: automation
+  homeassistant:
+    min_version: 2024.10.0
+  source_url: https://github.com/stefanodr/myacque-home-assistant/blob/main/blueprints/automation/myacque/invoice_alerts.yaml
+  input:
+    notify_service:
+      name: Notification service / Servizio di notifica
+      description: >-
+        The notify action of your phone, e.g. notify.mobile_app_my_phone. /
+        L'azione notify del tuo telefono, ad es. notify.mobile_app_il_mio_telefono.
+      default: notify.notify
+      selector:
+        text:
+    language:
+      name: Language / Lingua
+      default: it
+      selector:
+        select:
+          options:
+            - label: Italiano
+              value: it
+            - label: English
+              value: en
+    new_invoice_section:
+      name: New invoice / Nuova fattura
+      icon: mdi:file-document-outline
+      collapsed: false
+      input:
+        new_invoice_enabled:
+          name: Enable / Attiva
+          default: true
+          selector:
+            boolean:
+        open_pdf:
+          name: Open the PDF when tapping the notification / Apri il PDF toccando la notifica
+          default: true
+          selector:
+            boolean:
+    due_section:
+      name: Due date reminder / Promemoria scadenza
+      icon: mdi:calendar-alert
+      collapsed: false
+      input:
+        due_enabled:
+          name: Enable / Attiva
+          default: true
+          selector:
+            boolean:
+        due_date_sensor:
+          name: Last invoice due date sensor / Sensore "Scadenza ultima fattura"
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+              integration: myacque
+              device_class: date
+        unpaid_sensor:
+          name: Unpaid invoices sensor / Sensore "Fatture non pagate"
+          description: Reminder only while this is on. / Il promemoria parte solo se è acceso.
+          default: ""
+          selector:
+            entity:
+              domain: binary_sensor
+              integration: myacque
+        amount_sensor:
+          name: Balance sensor / Sensore "Saldo da pagare"
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+              integration: myacque
+              device_class: monetary
+        days_before:
+          name: Days before the due date / Giorni prima della scadenza
+          description: 0 = on the due date. / 0 = il giorno della scadenza.
+          default: 1
+          selector:
+            number:
+              min: 0
+              max: 30
+              mode: box
+        due_time:
+          name: Time of the reminder / Ora del promemoria
+          default: "09:00:00"
+          selector:
+            time:
+    reading_section:
+      name: Self-reading reminder / Promemoria autolettura
+      icon: mdi:counter
+      collapsed: true
+      input:
+        reading_enabled:
+          name: Enable / Attiva
+          default: false
+          selector:
+            boolean:
+        last_actual_sensor:
+          name: Last actual reading sensor / Sensore "Ultima lettura reale"
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+              integration: myacque
+              device_class: water
+        reading_day:
+          name: Day of the month / Giorno del mese
+          description: >-
+            Take it from your bill or the portal's self-reading page. /
+            Prendilo dalla bolletta o dalla pagina autolettura del portale.
+          default: 20
+          selector:
+            number:
+              min: 1
+              max: 28
+              mode: box
+        reading_min_days:
+          name: Remind only if the last actual reading is older than (days) / Avvisa solo se l'ultima lettura reale è più vecchia di (giorni)
+          default: 25
+          selector:
+            number:
+              min: 1
+              max: 365
+              mode: box
+        reading_time:
+          name: Time of the reminder / Ora del promemoria
+          default: "18:00:00"
+          selector:
+            time:
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  it: !input language
+  new_enabled: !input new_invoice_enabled
+  open_pdf: !input open_pdf
+  due_enabled: !input due_enabled
+  due_sensor: !input due_date_sensor
+  unpaid_sensor: !input unpaid_sensor
+  amount_sensor: !input amount_sensor
+  days_before: !input days_before
+  reading_enabled: !input reading_enabled
+  reading_sensor: !input last_actual_sensor
+  reading_day: !input reading_day
+  reading_min_days: !input reading_min_days
+
+triggers:
+  - trigger: event
+    event_type: myacque_new_invoice
+    id: new_invoice
+  - trigger: time
+    at: !input due_time
+    id: due
+  - trigger: time
+    at: !input reading_time
+    id: reading
+
+actions:
+  - choose:
+      # 1. New invoice ------------------------------------------------------
+      - conditions:
+          - condition: trigger
+            id: new_invoice
+          - condition: template
+            value_template: "{{ new_enabled }}"
+        sequence:
+          - variables:
+              ev: "{{ trigger.event.data }}"
+              pdf: "{{ ev.pdf_url | default('', true) }}"
+              due_text: >-
+                {{ ev.due_date.split('-') | reverse | join('/') if ev.due_date else '-' }}
+          - action: !input notify_service
+            data:
+              title: "{{ 'Nuova bolletta acqua' if it == 'it' else 'New water bill' }}"
+              message: >-
+                {{ '%.2f' | format(ev.amount | float(0)) }} €,
+                {{ 'scadenza' if it == 'it' else 'due' }} {{ due_text }}
+              data: >-
+                {{ {'url': pdf, 'clickAction': pdf} if (open_pdf and pdf) else {} }}
+
+      # 2. Due date reminder --------------------------------------------------
+      - conditions:
+          - condition: trigger
+            id: due
+          - condition: template
+            value_template: >-
+              {{ due_enabled and due_sensor != ''
+                 and states(due_sensor) == (now().date() + timedelta(days=days_before | int(1))).isoformat()
+                 and (unpaid_sensor == '' or is_state(unpaid_sensor, 'on')) }}
+        sequence:
+          - action: !input notify_service
+            data:
+              title: "{{ 'Bolletta acqua in scadenza' if it == 'it' else 'Water bill due soon' }}"
+              message: >-
+                {% set d = days_before | int(1) %}
+                {% if it == 'it' %}
+                  Scade {{ 'oggi' if d == 0 else 'domani' if d == 1 else 'tra ' ~ d ~ ' giorni' }}
+                {% else %}
+                  Due {{ 'today' if d == 0 else 'tomorrow' if d == 1 else 'in ' ~ d ~ ' days' }}
+                {% endif %}
+                {% if amount_sensor != '' and has_value(amount_sensor) %}
+                  - {{ '%.2f' | format(states(amount_sensor) | float(0)) }} €
+                {% endif %}
+
+      # 3. Self-reading reminder ----------------------------------------------
+      - conditions:
+          - condition: trigger
+            id: reading
+          - condition: template
+            value_template: >-
+              {% set last = state_attr(reading_sensor, 'reading_date') if reading_sensor != '' else none %}
+              {% set age = (now().date() - as_datetime(last).date()).days if last else 9999 %}
+              {{ reading_enabled and reading_sensor != ''
+                 and now().day == (reading_day | int(20))
+                 and age >= (reading_min_days | int(25)) }}
+        sequence:
+          - variables:
+              last: "{{ state_attr(reading_sensor, 'reading_date') }}"
+              last_text: >-
+                {{ last.split('-') | reverse | join('/') if last else '-' }}
+          - action: !input notify_service
+            data:
+              title: "{{ 'Autolettura acqua' if it == 'it' else 'Water self-reading' }}"
+              message: >-
+                {% if it == 'it' %}
+                  Ricordati di comunicare l'autolettura. Ultima lettura reale: {{ last_text }}.
+                {% else %}
+                  Remember to submit the self-reading. Last actual reading: {{ last_text }}.
+                {% endif %}
+              data:
+                url: https://my.acque.net/acque/selfcare/dati-utenza/autolettura
+                clickAction: https://my.acque.net/acque/selfcare/dati-utenza/autolettura
