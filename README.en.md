@@ -106,7 +106,7 @@ The blueprint `blueprints/automation/myacque/invoice_alerts.yaml` creates an aut
 
 1. **New invoice** — amount and due date; tapping the notification opens the PDF (`pdf_url`).
 2. **Due date reminder** — only while something is unpaid; by default the day before at 09:00, with days and time of your choice (0 = the due day).
-3. **Self-reading reminder** (off by default) — on the day of the month you choose, only if the last actual reading is older than the number of days you set; tapping opens the portal's self-reading page.
+3. **Self-reading reminder** (off by default) — on the day of the month you choose (0 = the last day of the month), only if the last actual reading is older than the number of days you set; tapping opens the portal's self-reading page.
 
 Limits:
 - **The PDF cannot be attached** to a notification: iOS and Android do not allow PDF attachments. It opens when you tap, and what happens next depends on the app (on Android the PDF may be downloaded instead of shown).

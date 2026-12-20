@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-20
+
+### Changed
+- Blueprint: the self-reading reminder can now be set to the **last day of every month** (day of the month = 0). Re-import the blueprint to get it.
+
 ## 0.3.0 — 2026-12-20
 
 ### Added
@@ -71,6 +76,11 @@
 ---
 
 # Registro delle modifiche
+
+## 0.3.1 — 20/12/2026
+
+### Modificato
+- Blueprint: il promemoria autolettura può ora essere impostato sull'**ultimo giorno di ogni mese** (giorno del mese = 0). Reimporta il blueprint per averlo.
 
 ## 0.3.0 — 20/12/2026
 

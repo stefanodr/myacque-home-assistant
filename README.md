@@ -106,7 +106,7 @@ Il blueprint `blueprints/automation/myacque/invoice_alerts.yaml` crea un'automaz
 
 1. **Nuova fattura** — importo e scadenza; toccando la notifica si apre il PDF (`pdf_url`).
 2. **Promemoria scadenza** — solo se ci sono fatture da pagare; di default il giorno prima alle 9:00, con giorni e ora a scelta (0 = il giorno stesso).
-3. **Promemoria autolettura** (disattivato di default) — nel giorno del mese che scegli, solo se l'ultima lettura reale è più vecchia del numero di giorni indicato; toccando la notifica si apre la pagina autolettura del portale.
+3. **Promemoria autolettura** (disattivato di default) — nel giorno del mese che scegli (0 = l'ultimo giorno del mese), solo se l'ultima lettura reale è più vecchia del numero di giorni indicato; toccando la notifica si apre la pagina autolettura del portale.
 
 Dove sono i limiti:
 - **Il PDF non può essere allegato** alla notifica: iOS e Android non permettono allegati PDF. Si apre toccandola, e come si comporta dipende dall'app (su Android il PDF può essere scaricato invece di essere mostrato).

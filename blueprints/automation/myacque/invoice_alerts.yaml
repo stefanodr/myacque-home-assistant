@@ -122,12 +122,14 @@ blueprint:
         reading_day:
           name: Day of the month / Giorno del mese
           description: >-
-            Take it from your bill or the portal's self-reading page. /
-            Prendilo dalla bolletta o dalla pagina autolettura del portale.
+            0 = the last day of every month. Otherwise take the day from your bill or the
+            portal's self-reading page. /
+            0 = l'ultimo giorno di ogni mese. Altrimenti prendi il giorno dalla bolletta o
+            dalla pagina autolettura del portale.
           default: 20
           selector:
             number:
-              min: 1
+              min: 0
               max: 28
               mode: box
         reading_min_days:
@@ -228,7 +230,8 @@ actions:
               {% set last = state_attr(reading_sensor, 'reading_date') if reading_sensor != '' else none %}
               {% set age = (now().date() - as_datetime(last).date()).days if last else 9999 %}
               {{ reading_enabled and reading_sensor != ''
-                 and now().day == (reading_day | int(20))
+                 and ((now().day == (reading_day | int(20))) if (reading_day | int(20)) > 0
+                      else ((now() + timedelta(days=1)).day == 1))
                  and age >= (reading_min_days | int(25)) }}
         sequence:
           - variables:

@@ -153,3 +153,28 @@ async def test_self_reading_reminder_is_off_by_default(hass: HomeAssistant, free
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert calls == []
+
+
+@pytest.mark.parametrize(
+    ("today", "expected"),
+    [
+        (datetime(2026, 12, 31), 1),  # last day of a 31-day month
+        (datetime(2026, 11, 30), 1),  # last day of a 30-day month
+        (datetime(2027, 2, 28), 1),  # last day of February
+        (datetime(2026, 12, 30), 0),
+        (datetime(2026, 12, 1), 0),
+    ],
+)
+async def test_self_reading_reminder_on_the_last_day_of_the_month(
+    hass: HomeAssistant, freezer, today, expected
+) -> None:
+    tz = dt_util.DEFAULT_TIME_ZONE
+    freezer.move_to(today.replace(hour=17, minute=59, tzinfo=tz))
+    hass.states.async_set("sensor.last_actual", "355", {"reading_date": "2026-06-01"})
+    calls = await _setup(
+        hass, reading_enabled=True, last_actual_sensor="sensor.last_actual", reading_day=0
+    )
+    freezer.move_to(today.replace(hour=18, minute=0, second=1, tzinfo=tz))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(calls) == expected
